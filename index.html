@@ -1,0 +1,4218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AetherVeda AI — Vedic & AI Astrology Consultation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & CSS TOKENS
+       ========================================================================== */
+    :root {
+      /* Auth Light Theme Palette */
+      --auth-bg: #FAF8F5;
+      --auth-card: #FFFFFF;
+      --auth-border: #E7E2D8;
+      --auth-text: #18122B;
+      --auth-muted: #645C75;
+      --auth-purple: #4C1D95;
+      --auth-purple-hover: #3B0764;
+      --auth-gold: #B45309;
+      --auth-gold-soft: #FEF3C7;
+
+      /* Royal Dark Astrology Theme Palette */
+      --astro-bg: #0B0617;
+      --astro-surface: #130B29;
+      --astro-surface-2: #1C113B;
+      --astro-border: rgba(251, 191, 36, 0.16);
+      --astro-border-strong: rgba(251, 191, 36, 0.35);
+      --astro-text: #F8FAFC;
+      --astro-muted: #A79EC2;
+      --astro-gold: #F59E0B;
+      --astro-gold-bright: #FBBF24;
+      --astro-violet: #6D28D9;
+      --astro-royal: #2E1065;
+
+      /* Semantic Colors */
+      --success: #10B981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --warning: #F59E0B;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #EF4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+
+      /* Typography & Spacing */
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Cinzel', Georgia, serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+      --nav-height: 66px;
+      --header-height: 62px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      font-size: clamp(13px, 1.5vw, 15px);
+      line-height: 1.5;
+      background-color: var(--astro-bg);
+      color: var(--astro-text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.2s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(19, 11, 41, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.35);
+      border-radius: 99px;
+    }
+
+    /* ==========================================================================
+       2. TOAST NOTIFICATIONS & GLOBAL LOADER
+       ========================================================================== */
+    #toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      left: 16px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      max-width: 400px;
+      width: 100%;
+      background: #1B1236;
+      color: #F8FAFC;
+      border: 1px solid var(--astro-border-strong);
+      border-left: 4px solid var(--astro-gold);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      animation: slideInRight 0.28s ease forwards;
+    }
+
+    .toast.light-toast {
+      background: #FFFFFF;
+      color: #18122B;
+      border-color: #E7E2D8;
+      box-shadow: 0 12px 28px rgba(24, 18, 43, 0.12);
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warning); }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ==========================================================================
+       3. AUTHENTICATION VIEWS (STRICTLY LIGHT THEME)
+       ========================================================================== */
+    #auth-wrapper {
+      min-height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at top right, #F3E8FF 0%, var(--auth-bg) 45%, #FEF9EE 100%);
+      color: var(--auth-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--auth-card);
+      border: 1px solid var(--auth-border);
+      border-radius: var(--radius-xl);
+      padding: clamp(22px, 4vw, 32px);
+      box-shadow: 0 20px 45px rgba(76, 29, 149, 0.08);
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .auth-logo-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4C1D95, #7E22CE);
+      color: #FBBF24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 8px 20px rgba(76, 29, 149, 0.22);
+      margin-bottom: 10px;
+      user-select: none;
+    }
+
+    .auth-brand h1 {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 3vw, 24px);
+      color: var(--auth-purple);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .auth-brand p {
+      font-size: 12.5px;
+      color: var(--auth-muted);
+      margin-top: 3px;
+    }
+
+    .auth-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--auth-text);
+      margin-bottom: 4px;
+    }
+
+    .auth-subtitle {
+      font-size: 12.5px;
+      color: var(--auth-muted);
+      margin-bottom: 18px;
+    }
+
+    .light-form-group {
+      margin-bottom: 14px;
+    }
+
+    .light-form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #372F47;
+      margin-bottom: 5px;
+    }
+
+    .light-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .light-input-wrap i.field-icon {
+      position: absolute;
+      left: 13px;
+      color: #7C6F94;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .light-input-wrap .prefix-code {
+      position: absolute;
+      left: 36px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4C1D95;
+      border-right: 1px solid #E2DCEB;
+      padding-right: 7px;
+      pointer-events: none;
+    }
+
+    .light-input {
+      width: 100%;
+      padding: 11px 38px 11px 38px;
+      border: 1.5px solid #DFD9E8;
+      border-radius: var(--radius-md);
+      background: #FCFBFA;
+      color: var(--auth-text);
+      font-size: 13.5px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .light-input.with-prefix {
+      padding-left: 78px;
+    }
+
+    .light-input:focus {
+      outline: none;
+      border-color: var(--auth-purple);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(76, 29, 149, 0.1);
+    }
+
+    .toggle-pwd-btn {
+      position: absolute;
+      right: 11px;
+      color: #7C6F94;
+      padding: 4px;
+      font-size: 14px;
+    }
+
+    .field-error-msg {
+      color: #DC2626;
+      font-size: 11.5px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .field-error-msg.visible {
+      display: block;
+    }
+
+    .auth-banner-alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-banner-alert.error {
+      display: flex;
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+    }
+
+    .auth-banner-alert.success {
+      display: flex;
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+    }
+
+    .btn-auth-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #4C1D95 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px rgba(76, 29, 149, 0.22);
+      margin-top: 6px;
+    }
+
+    .btn-auth-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #3B0764 0%, #5B21B6 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-auth-gold {
+      background: linear-gradient(135deg, #B45309 0%, #D97706 100%);
+      box-shadow: 0 8px 18px rgba(180, 83, 9, 0.22);
+    }
+
+    .auth-footer-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--auth-muted);
+    }
+
+    .auth-footer-link button {
+      color: var(--auth-purple);
+      font-weight: 700;
+      text-decoration: underline;
+      margin-left: 4px;
+    }
+
+    .otp-box {
+      background: #F8F5FF;
+      border: 1px solid #DDD6FE;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       4. MAIN USER PANEL (DARK ROYAL PURPLE & GOLD THEME)
+       ========================================================================== */
+    #user-app {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(109, 40, 217, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.12) 0%, transparent 38%),
+        var(--astro-bg);
+      padding-bottom: calc(var(--nav-height) + 18px);
+    }
+
+    /* Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      height: var(--header-height);
+      background: rgba(11, 6, 23, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--astro-border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .brand-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F59E0B, #B45309);
+      color: #0B0617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(16px, 2.2vw, 19px);
+      font-weight: 700;
+      background: linear-gradient(90deg, #FDE68A, #F59E0B);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.4px;
+    }
+
+    /* Desktop Top Nav */
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .desktop-nav-btn {
+      color: var(--astro-muted);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .desktop-nav-btn:hover, .desktop-nav-btn.active {
+      color: #FDE68A;
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wallet-pill {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(109, 40, 217, 0.25));
+      border: 1px solid var(--astro-border-strong);
+      color: #FDE68A;
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Mobile Fixed Bottom Navigation */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(15, 9, 32, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--astro-border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 950;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--astro-muted);
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .bottom-nav-item i {
+      font-size: 17px;
+    }
+
+    .bottom-nav-item.active {
+      color: var(--astro-gold-bright);
+    }
+
+    .bottom-nav-item.active::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 2.5px;
+      background: var(--astro-gold-bright);
+      border-radius: 0 0 4px 4px;
+    }
+
+    @media (min-width: 820px) {
+      .desktop-nav { display: flex; }
+      .mobile-bottom-nav { display: none; }
+      #user-app { padding-bottom: 32px; }
+    }
+
+    /* Container */
+    .main-container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Announcement Marquee / Banner */
+    .announcement-bar {
+      background: linear-gradient(90deg, rgba(109, 40, 217, 0.35), rgba(245, 158, 11, 0.22));
+      border: 1px solid var(--astro-border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #FDE68A;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #240E4E 0%, #130B29 60%, #2D1810 100%);
+      border: 1px solid var(--astro-border-strong);
+      border-radius: var(--radius-xl);
+      padding: clamp(18px, 4vw, 30px);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #FBBF24;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .hero-banner h1 {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 3.6vw, 30px);
+      line-height: 1.25;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .hero-banner h1 span {
+      color: #FBBF24;
+    }
+
+    .hero-banner p {
+      font-size: clamp(12.5px, 1.6vw, 14px);
+      color: #CBD5E1;
+      max-width: 580px;
+      margin-bottom: 16px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: #0B0617;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-outline-gold {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid var(--astro-border-strong);
+      color: #FDE68A;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-whatsapp {
+      background: #16A34A;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+    }
+
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: clamp(15px, 2.2vw, 18px);
+      font-weight: 700;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title i {
+      color: var(--astro-gold-bright);
+    }
+
+    /* Zodiac Horizontal Scroller */
+    .zodiac-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .zodiac-chip {
+      flex: 0 0 auto;
+      background: var(--astro-surface);
+      border: 1px solid var(--astro-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 82px;
+      color: var(--astro-text);
+    }
+
+    .zodiac-chip.active {
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.4), rgba(245, 158, 11, 0.2));
+      border-color: var(--astro-gold-bright);
+    }
+
+    .zodiac-chip .z-icon {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .zodiac-chip .z-name {
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .horoscope-box {
+      background: var(--astro-surface);
+      border: 1px solid var(--astro-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 13px;
+      color: #E2E8F0;
+    }
+
+    /* Astrologer Cards Grid */
+    .astro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .astro-card {
+      background: var(--astro-surface);
+      border: 1px solid var(--astro-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .astro-card:hover {
+      border-color: var(--astro-border-strong);
+      transform: translateY(-2px);
+    }
+
+    .astro-card-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .astro-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--astro-gold);
+      flex-shrink: 0;
+      background: #24154B;
+    }
+
+    .astro-info h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 2px;
+    }
+
+    .astro-spec {
+      font-size: 12px;
+      color: #FBBF24;
+      font-weight: 600;
+    }
+
+    .astro-meta {
+      font-size: 11.5px;
+      color: var(--astro-muted);
+      margin-top: 3px;
+    }
+
+    .astro-bio {
+      font-size: 12.5px;
+      color: #CBD5E1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .astro-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .astro-rate {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FDE68A;
+    }
+
+    .astro-rate span {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--astro-muted);
+    }
+
+    /* ==========================================================================
+       5. DARK CARDS, FORMS, ADD FUNDS & DEPOSIT HISTORY
+       ========================================================================== */
+    .dark-card {
+      background: var(--astro-surface);
+      border: 1px solid var(--astro-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .dark-form-group {
+      margin-bottom: 13px;
+    }
+
+    .dark-form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #CBD5E1;
+      margin-bottom: 5px;
+    }
+
+    .dark-input, .dark-select, .dark-textarea {
+      width: 100%;
+      background: var(--astro-surface-2);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: #FFFFFF;
+      font-size: 13.5px;
+    }
+
+    .dark-input:focus, .dark-select:focus, .dark-textarea:focus {
+      outline: none;
+      border-color: var(--astro-gold-bright);
+    }
+
+    .qr-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: var(--astro-surface-2);
+      border: 1px dashed var(--astro-border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .qr-image-frame {
+      width: 190px;
+      height: 190px;
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      margin: 0 auto 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .qr-image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .screenshot-preview-box {
+      position: relative;
+      display: inline-block;
+      margin-top: 10px;
+      border: 1px solid var(--astro-border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .screenshot-preview-box img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+    }
+
+    .remove-img-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-pending { background: var(--warning-bg); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-approved, .badge-active, .badge-completed { background: var(--success-bg); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-rejected, .badge-failed { background: var(--danger-bg); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    /* ==========================================================================
+       6. COMPACT PROFILE PAGE (STRICT PHOTO & TEXT SIZING)
+       ========================================================================== */
+    .profile-header-card {
+      background: linear-gradient(135deg, #1E1142, #130B29);
+      border: 1px solid var(--astro-border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    /* Strict requirement: 44px-48px mobile, 48px-52px desktop, circular, cover */
+    .user-profile-avatar {
+      width: 46px;
+      height: 46px;
+      min-width: 46px;
+      min-height: 46px;
+      max-width: 46px;
+      max-height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--astro-gold-bright);
+      background: #2E1065;
+    }
+
+    @media (min-width: 768px) {
+      .user-profile-avatar {
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        min-height: 50px;
+        max-width: 50px;
+        max-height: 50px;
+      }
+    }
+
+    .profile-details-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-name-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-phone-text {
+      font-size: 13px;
+      color: #CBD5E1;
+    }
+
+    .profile-meta-text {
+      font-size: 11.5px;
+      color: var(--astro-muted);
+      margin-top: 2px;
+    }
+
+    .profile-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .profile-action-tile {
+      background: var(--astro-surface);
+      border: 1px solid var(--astro-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: left;
+      color: #F8FAFC;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .profile-action-tile i {
+      color: var(--astro-gold-bright);
+      font-size: 15px;
+    }
+
+    /* ==========================================================================
+       7. LIVE CONSULTATION CHAT ROOM (USER & ADMIN)
+       ========================================================================== */
+    .chat-room-container {
+      background: var(--astro-surface);
+      border: 1px solid var(--astro-border-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 165px);
+      min-height: 430px;
+      max-height: 680px;
+      overflow: hidden;
+    }
+
+    .chat-room-header {
+      background: #1B0F3B;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--astro-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-badge {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #FCA5A5;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chat-messages-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-bubble {
+      max-width: 80%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+
+    .msg-bubble.sent {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #5B21B6, #4C1D95);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-bubble.received {
+      align-self: flex-start;
+      background: #231647;
+      border: 1px solid var(--astro-border);
+      color: #F8FAFC;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      opacity: 0.72;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .chat-input-bar {
+      padding: 10px 12px;
+      background: #160C30;
+      border-top: 1px solid var(--astro-border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       8. MODALS & POPUPS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 2, 14, 0.8);
+      backdrop-filter: blur(6px);
+      z-index: 5000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #170E33;
+      border: 1px solid var(--astro-border-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      color: #F8FAFC;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: fadeUp 0.25s ease;
+    }
+
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .duration-pill {
+      padding: 9px 6px;
+      border-radius: var(--radius-md);
+      background: var(--astro-surface-2);
+      border: 1px solid var(--astro-border);
+      color: #E2E8F0;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .duration-pill.selected {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--astro-gold-bright);
+      color: #FDE68A;
+    }
+
+    /* ==========================================================================
+       9. HIDDEN ADMIN PANEL (12 SECTIONS, FULL-WIDTH VERTICAL LISTS)
+       ========================================================================== */
+    #admin-panel {
+      min-height: 100vh;
+      background: #090514;
+      color: #F8FAFC;
+    }
+
+    .admin-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #120A26;
+      border-bottom: 1px solid var(--astro-border-strong);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .admin-nav-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      background: #0F0820;
+      border-bottom: 1px solid var(--astro-border);
+    }
+
+    .admin-tab-btn {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: #1A1038;
+      color: #CBD5E1;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-tab-btn.active {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #0B0617;
+      font-weight: 700;
+    }
+
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: #140C2B;
+      border: 1px solid var(--astro-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .stat-card .stat-label {
+      font-size: 11.5px;
+      color: var(--astro-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #FDE68A;
+    }
+
+    /* Full-width linear vertical list for Chat Requests & Deposit Requests */
+    .vertical-request-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .linear-request-card {
+      width: 100%;
+      background: #140C2B;
+      border: 1px solid var(--astro-border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .linear-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .kv-item span.k {
+      display: block;
+      font-size: 11px;
+      color: var(--astro-muted);
+    }
+
+    .kv-item span.v {
+      font-weight: 600;
+      color: #F8FAFC;
+      word-break: break-word;
+    }
+
+    .thumb-img {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--astro-border-strong);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Invisible reCAPTCHA container for Firebase Phone OTP -->
+  <div id="recaptcha-container"></div>
+
+  <!-- ========================================================================
+       SECTION A: LIGHT-THEME AUTHENTICATION PAGES (REGISTER & LOGIN)
+       ======================================================================== -->
+  <div id="auth-wrapper">
+    <!-- REGISTER VIEW -->
+    <div id="register-view" class="auth-card hidden">
+      <div class="auth-brand">
+        <div class="auth-logo-circle"><i class="fa-solid fa-dharmachakra"></i></div>
+        <h1 class="site-brand-name">AetherVeda AI</h1>
+        <p>Vedic Wisdom Meets Precision Intelligence</p>
+      </div>
+
+      <h2 class="auth-title">Create Your Account</h2>
+      <p class="auth-subtitle">Register with your Indian mobile number to begin</p>
+
+      <div id="reg-alert" class="auth-banner-alert"></div>
+
+      <form id="register-form" novalidate>
+        <!-- 1. Full Name -->
+      <div class="light-form-group">
+        <label for="reg-name">Full Name</label>
+        <div class="light-input-wrap">
+          <i class="fa-regular fa-user field-icon"></i>
+          <input type="text" id="reg-name" class="light-input" placeholder="Enter your full name" autocomplete="name" required />
+        </div>
+        <div id="err-reg-name" class="field-error-msg">Full name is required (min 2 characters).</div>
+      </div>
+
+      <!-- 2. Phone Number -->
+      <div class="light-form-group">
+        <label for="reg-phone">Phone Number (India)</label>
+        <div class="light-input-wrap">
+          <i class="fa-solid fa-mobile-screen-button field-icon"></i>
+          <span class="prefix-code">+91</span>
+          <input type="tel" id="reg-phone" class="light-input with-prefix" placeholder="9876543210" maxlength="10" inputmode="numeric" required />
+        </div>
+        <div id="err-reg-phone" class="field-error-msg">Enter a valid 10-digit Indian mobile number (starts with 6-9).</div>
+      </div>
+
+      <!-- 3. Password -->
+        <div class="light-form-group">
+          <label for="reg-password">Password</label>
+          <div class="light-input-wrap">
+            <i class="fa-solid fa-lock field-icon"></i>
+            <input type="password" id="reg-password" class="light-input" placeholder="Min 6 characters" autocomplete="new-password" required />
+            <button type="button" class="toggle-pwd-btn" data-target="reg-password" aria-label="Toggle password visibility">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <div id="err-reg-password" class="field-error-msg">Password must be at least 6 characters long.</div>
+        </div>
+
+        <!-- 4. Confirm Password -->
+        <div class="light-form-group">
+          <label for="reg-confirm-password">Confirm Password</label>
+          <div class="light-input-wrap">
+            <i class="fa-solid fa-shield-halved field-icon"></i>
+            <input type="password" id="reg-confirm-password" class="light-input" placeholder="Re-enter password" autocomplete="new-password" required />
+            <button type="button" class="toggle-pwd-btn" data-target="reg-confirm-password" aria-label="Toggle password visibility">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <div id="err-reg-confirm" class="field-error-msg">Passwords do not match.</div>
+        </div>
+
+        <!-- OTP Verification Step (Appears after uniqueness check & SMS dispatch) -->
+        <div id="otp-verification-box" class="otp-box hidden">
+          <label for="reg-otp-code" style="display:block;font-size:12px;font-weight:700;color:#4C1D95;margin-bottom:6px;">
+            <i class="fa-solid fa-message"></i> Enter 6-Digit SMS OTP
+          </label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="reg-otp-code" class="light-input" style="padding-left:12px;letter-spacing:4px;font-weight:700;" maxlength="6" inputmode="numeric" placeholder="••••••" />
+            <button type="button" id="resend-otp-btn" class="btn-auth-primary btn-auth-gold" style="width:auto;margin-top:0;padding:0 14px;font-size:12px;" disabled>
+              Resend (60s)
+            </button>
+          </div>
+          <div style="font-size:11px;color:#645C75;margin-top:6px;">OTP expires in 3 minutes. Verification required to activate account.</div>
+      </div>
+
+      <div id="reg-config-note" style="font-size:11px;color:#645C75;background:#F8F7FC;border:1px dashed #D8D1E8;border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.45;">
+        <strong>Setup Tip:</strong> Ensure your Firebase project has <strong>Email/Password</strong> &amp; <strong>Phone Auth</strong> enabled (and Blaze plan + Cloud Functions deployed for server-side OTP/uniqueness checks).
+      </div>
+
+      <button type="submit" id="reg-submit-btn" class="btn-auth-primary">
+        <i class="fa-solid fa-sparkles"></i> <span>Register Account</span>
+      </button>
+    </form>
+
+      <div class="auth-footer-link">
+        Already have an account?
+        <button type="button" id="switch-to-login-btn">Login</button>
+      </div>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo-circle"><i class="fa-solid fa-dharmachakra"></i></div>
+        <h1 class="site-brand-name">AetherVeda AI</h1>
+        <p>Sacred Guidance & Live Astrologer Consultations</p>
+      </div>
+
+      <h2 class="auth-title">Welcome Back</h2>
+      <p class="auth-subtitle">Sign in with your registered mobile number</p>
+
+      <div id="login-alert" class="auth-banner-alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="light-form-group">
+          <label for="login-phone">Phone Number</label>
+          <div class="light-input-wrap">
+            <i class="fa-solid fa-mobile-screen-button field-icon"></i>
+            <span class="prefix-code">+91</span>
+            <input type="tel" id="login-phone" class="light-input with-prefix" placeholder="9876543210" maxlength="10" inputmode="numeric" required />
+          </div>
+          <div id="err-login-phone" class="field-error-msg">Enter your 10-digit registered mobile number.</div>
+        </div>
+
+        <div class="light-form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <label for="login-password" style="margin-bottom:0;">Password</label>
+            <button type="button" id="forgot-pwd-btn" style="font-size:11.5px;color:#4C1D95;font-weight:600;">Forgot Password?</button>
+          </div>
+          <div class="light-input-wrap">
+            <i class="fa-solid fa-lock field-icon"></i>
+            <input type="password" id="login-password" class="light-input" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="toggle-pwd-btn" data-target="login-password" aria-label="Toggle password visibility">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <div id="err-login-password" class="field-error-msg">Password is required.</div>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn-auth-primary">
+          <i class="fa-solid fa-right-to-bracket"></i> <span>Login</span>
+        </button>
+      </form>
+
+      <div class="auth-footer-link">
+        Don’t have an account?
+        <button type="button" id="switch-to-register-btn">Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SECTION B: MAIN USER WEBSITE (DARK PURPLE & GOLD THEME)
+       ======================================================================== -->
+  <div id="user-app" class="hidden">
+    <!-- Top Header -->
+    <header class="top-header">
+      <!-- Hidden Admin Access: Tap 5 times within 3 seconds -->
+      <div id="secret-logo-trigger" class="brand-trigger" title="AetherVeda AI">
+        <div class="brand-emblem"><i class="fa-solid fa-dharmachakra"></i></div>
+        <span class="brand-title site-brand-name">AetherVeda AI</span>
+      </div>
+
+      <!-- Desktop Navigation (4 Pages) -->
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <button type="button" class="desktop-nav-btn active" data-page="home"><i class="fa-solid fa-house"></i> Home</button>
+        <button type="button" class="desktop-nav-btn" data-page="astrologers"><i class="fa-solid fa-comments"></i> Chat with Astrologer</button>
+        <button type="button" class="desktop-nav-btn" data-page="add-funds"><i class="fa-solid fa-wallet"></i> Add Funds</button>
+        <button type="button" class="desktop-nav-btn" data-page="profile"><i class="fa-solid fa-user"></i> Profile</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="wallet-pill" onclick="navigateUserPage('add-funds')">
+          <i class="fa-solid fa-coins"></i>
+          <span>₹<span id="header-wallet-balance">0</span></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Dynamic Website Announcement -->
+      <div id="site-announcement-bar" class="announcement-bar hidden">
+        <i class="fa-solid fa-bullhorn"></i>
+        <span id="site-announcement-text"></span>
+      </div>
+
+      <!-- ====================================================================
+           USER PAGE 1: HOME
+           ==================================================================== -->
+      <section id="page-home" class="user-page">
+        <div class="hero-banner">
+          <div class="hero-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI-Powered Vedic & Cosmic Insights</div>
+          <h1>Illuminate Your Destiny with <span>Expert Astrologers</span></h1>
+          <p>Connect privately in real time with verified Vedic scholars, tarot readers, and numerologists for clarity on career, relationships, and life path.</p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-gold" onclick="navigateUserPage('astrologers')">
+              <i class="fa-solid fa-comments"></i> Chat with Astrologer
+            </button>
+            <button type="button" class="btn-outline-gold" onclick="navigateUserPage('add-funds')">
+              <i class="fa-solid fa-plus-circle"></i> Wallet: ₹<span id="home-wallet-balance">0</span>
+            </button>
+            <a id="home-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp hidden">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp Support
+            </a>
+          </div>
+        </div>
+
+        <!-- Daily Zodiac Horoscope -->
+        <div class="section-header">
+          <h2 class="section-title"><i class="fa-solid fa-moon"></i> Daily Cosmic Horoscope</h2>
+        </div>
+        <div id="zodiac-strip" class="zodiac-strip"></div>
+        <div id="horoscope-display" class="horoscope-box"></div>
+
+        <!-- Featured Astrologers -->
+        <div class="section-header">
+          <h2 class="section-title"><i class="fa-solid fa-star"></i> Featured Astrologers</h2>
+          <button type="button" class="btn-outline-gold" style="padding:6px 11px;font-size:12px;" onclick="navigateUserPage('astrologers')">View All</button>
+        </div>
+        <div id="home-featured-astrologers" class="astro-grid">
+          <div class="dark-card" style="color:var(--astro-muted);font-size:13px;">Loading astrologers...</div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           USER PAGE 2: CHAT WITH ASTROLOGER (+ LIVE CONSULTATION ROOM)
+           ==================================================================== -->
+      <section id="page-astrologers" class="user-page hidden">
+        <!-- Astrologer Directory View -->
+        <div id="astrologers-directory-view">
+          <div class="section-header">
+            <h2 class="section-title"><i class="fa-solid fa-om"></i> Consult Live Astrologers</h2>
+            <span class="wallet-pill"><i class="fa-solid fa-wallet"></i> ₹<span id="astro-page-wallet">0</span></span>
+          </div>
+          <div id="all-astrologers-grid" class="astro-grid">
+            <div class="dark-card" style="color:var(--astro-muted);font-size:13px;">Fetching available astrologers...</div>
+          </div>
+        </div>
+
+        <!-- Active User Consultation Room View -->
+        <div id="user-consultation-room" class="hidden">
+          <div class="chat-room-container">
+            <div class="chat-room-header">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <img id="room-astro-photo" src="" alt="Astrologer" class="user-profile-avatar" />
+                <div style="min-width:0;">
+                  <div id="room-astro-name" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Astrologer</div>
+                  <div id="room-session-status" style="font-size:11px;color:#FBBF24;">Waiting for astrologer to accept...</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div id="user-chat-timer" class="timer-badge">00:00</div>
+                <button type="button" id="leave-room-btn" class="btn-outline-gold" style="padding:5px 9px;font-size:11px;">Close</button>
+              </div>
+            </div>
+
+            <div id="user-chat-messages" class="chat-messages-feed"></div>
+
+            <form id="user-chat-form" class="chat-input-bar">
+              <input type="text" id="user-chat-input" class="dark-input" placeholder="Type your question..." disabled autocomplete="off" />
+              <button type="submit" id="user-chat-send-btn" class="btn-gold" disabled>
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           USER PAGE 3: ADD FUNDS (MANUAL QR DEPOSIT & HISTORY)
+           ==================================================================== -->
+      <section id="page-add-funds" class="user-page hidden">
+        <div class="section-header">
+          <h2 class="section-title"><i class="fa-solid fa-wallet"></i> Add Wallet Funds</h2>
+          <span class="wallet-pill">Balance: ₹<span id="funds-wallet-balance">0</span></span>
+        </div>
+
+        <div class="dark-card">
+          <h3 style="font-size:14.5px;font-weight:700;color:#FDE68A;margin-bottom:10px;">
+            <i class="fa-solid fa-qrcode"></i> Step 1: Scan & Pay via UPI QR
+          </h3>
+
+          <div id="user-qr-container" class="qr-showcase">
+            <p style="font-size:13px;color:var(--astro-muted);">Loading payment QR...</p>
+          </div>
+
+          <div style="background:rgba(245,158,11,0.08);border:1px solid var(--astro-border);border-radius:10px;padding:10px 12px;font-size:12px;color:#E2E8F0;margin-bottom:16px;">
+            <strong>Deposit Instructions:</strong> Scan the QR above using any UPI app (GPay, PhonePe, Paytm). After payment, enter the exact paid amount, 12-digit UTR number, and upload your payment screenshot below. Wallet balance is credited after Admin verification.
+          </div>
+
+          <h3 style="font-size:14.5px;font-weight:700;color:#FDE68A;margin-bottom:10px;">
+            <i class="fa-solid fa-file-invoice-dollar"></i> Step 2: Submit Deposit Verification
+          </h3>
+
+          <form id="deposit-request-form" novalidate>
+            <div class="dark-form-group">
+              <label for="dep-amount">Amount Paid (₹)</label>
+              <input type="number" id="dep-amount" class="dark-input" placeholder="e.g. 500" min="1" step="1" required />
+            </div>
+
+            <div class="dark-form-group">
+              <label for="dep-utr">12-Digit UTR / Transaction Reference Number</label>
+              <input type="text" id="dep-utr" class="dark-input" placeholder="Enter exact 12-digit numeric UTR" maxlength="12" inputmode="numeric" required />
+            </div>
+
+            <div class="dark-form-group">
+              <label>Payment Screenshot (JPG, JPEG, PNG, WEBP — Max 5MB)</label>
+              <input type="file" id="dep-screenshot-input" accept="image/jpeg,image/jpg,image/png,image/webp" class="hidden" />
+              <button type="button" id="trigger-screenshot-btn" class="btn-outline-gold" style="width:100%;">
+                <i class="fa-solid fa-image"></i> Upload Payment Screenshot
+              </button>
+              <div id="dep-screenshot-preview-wrap" class="hidden">
+                <div class="screenshot-preview-box">
+                  <img id="dep-screenshot-preview-img" src="" alt="Screenshot Preview" />
+                  <button type="button" id="remove-screenshot-btn" class="remove-img-btn" title="Remove image"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="submit-deposit-btn" class="btn-gold" style="width:100%;">
+              <i class="fa-solid fa-paper-plane"></i> <span>Submit Deposit Request</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- User Deposit History -->
+        <div class="section-header" style="margin-top:20px;">
+          <h2 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Deposit History</h2>
+        </div>
+        <div id="user-deposit-history-list" class="vertical-request-list">
+          <div class="dark-card" style="font-size:13px;color:var(--astro-muted);">No deposit requests yet.</div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           USER PAGE 4: PROFILE (COMPACT & MOBILE OPTIMIZED)
+           ==================================================================== -->
+      <section id="page-profile" class="user-page hidden">
+        <div class="profile-header-card">
+          <img id="profile-avatar-img" src="https://placehold.co/96x96/2E1065/FBBF24?text=U" alt="Profile" class="user-profile-avatar" />
+          <div class="profile-details-col">
+            <div id="profile-full-name" class="profile-name-text">User Name</div>
+            <div id="profile-phone-display" class="profile-phone-text">+91 0000000000</div>
+            <div class="profile-meta-text">
+              ID: <strong id="profile-user-id" style="color:#FDE68A;">AST-000000</strong> • Joined: <span id="profile-joined-date">—</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--astro-muted);">Wallet</div>
+            <div style="font-size:15px;font-weight:700;color:#FBBF24;">₹<span id="profile-wallet-balance">0</span></div>
+          </div>
+        </div>
+
+        <div class="profile-menu-grid">
+          <button type="button" class="profile-action-tile" onclick="openEditProfileModal()">
+            <i class="fa-solid fa-user-pen"></i> Edit Profile
+          </button>
+          <button type="button" class="profile-action-tile" onclick="navigateUserPage('add-funds')">
+            <i class="fa-solid fa-circle-plus"></i> Add Funds
+          </button>
+          <button type="button" class="profile-action-tile" onclick="showProfileSubTab('transactions')">
+            <i class="fa-solid fa-receipt"></i> Transactions
+          </button>
+          <button type="button" class="profile-action-tile" onclick="showProfileSubTab('deposits')">
+            <i class="fa-solid fa-money-check-dollar"></i> Deposit History
+          </button>
+          <button type="button" class="profile-action-tile" onclick="showProfileSubTab('chats')">
+            <i class="fa-solid fa-comments"></i> Chat History
+          </button>
+          <button type="button" id="user-logout-btn" class="profile-action-tile" style="border-color:rgba(239,68,68,0.35);color:#FCA5A5;">
+            <i class="fa-solid fa-right-from-bracket" style="color:#F87171;"></i> Logout
+          </button>
+        </div>
+
+        <!-- Profile Dynamic Sub-section Container -->
+        <div id="profile-subtab-container" class="dark-card">
+          <h3 id="profile-subtab-title" style="font-size:15px;font-weight:700;color:#FDE68A;margin-bottom:10px;">Transaction History</h3>
+          <div id="profile-subtab-content" class="vertical-request-list">
+            <p style="font-size:12.5px;color:var(--astro-muted);">Loading records...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="bottom-nav-item active" data-page="home">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-page="astrologers">
+        <i class="fa-solid fa-comments"></i>
+        <span>Chat</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-page="add-funds">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Add Funds</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-page="profile">
+        <i class="fa-solid fa-user"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================================
+       SECTION C: HIDDEN ADMIN PANEL (12 COMPLETE SECTIONS)
+       ======================================================================== -->
+  <div id="admin-panel" class="hidden">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand-emblem" style="width:32px;height:32px;font-size:14px;"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <div style="font-size:14.5px;font-weight:700;color:#FBBF24;">Admin Command Center</div>
+          <div style="font-size:11px;color:var(--astro-muted);">Verified Backend Session</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="admin-exit-to-site-btn" class="btn-outline-gold" style="padding:6px 11px;font-size:12px;">User View</button>
+        <button type="button" id="admin-logout-btn" class="btn-gold" style="padding:6px 11px;font-size:12px;background:#EF4444;color:#fff;">Logout</button>
+      </div>
+    </div>
+
+    <!-- 12 Admin Sections Navigation -->
+    <div class="admin-nav-strip" id="admin-nav-strip">
+      <button type="button" class="admin-tab-btn active" data-admin-sec="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="users"><i class="fa-solid fa-users"></i> Users</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="astrologers"><i class="fa-solid fa-om"></i> Astrologers</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="chat-requests"><i class="fa-solid fa-bell"></i> Chat Requests</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="live-chat"><i class="fa-solid fa-headset"></i> Live Chat</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="completed-chats"><i class="fa-solid fa-check-double"></i> Completed Chats</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="deposits"><i class="fa-solid fa-money-bill-transfer"></i> Deposit Requests</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="qr-settings"><i class="fa-solid fa-qrcode"></i> QR Code</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="wallets"><i class="fa-solid fa-wallet"></i> Wallets</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="transactions"><i class="fa-solid fa-list-ul"></i> Transactions</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="whatsapp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+      <button type="button" class="admin-tab-btn" data-admin-sec="site-settings"><i class="fa-solid fa-gear"></i> Website Settings</button>
+    </div>
+
+    <div class="main-container">
+      <!-- 1. DASHBOARD -->
+      <section id="admin-sec-dashboard" class="admin-section">
+        <div class="admin-stats-grid" id="admin-dashboard-stats"></div>
+      </section>
+
+      <!-- 2. USER MANAGEMENT -->
+      <section id="admin-sec-users" class="admin-section hidden">
+        <div class="dark-card">
+          <input type="text" id="admin-user-search" class="dark-input" placeholder="Search users by Name, Phone Number, or User ID..." />
+        </div>
+        <div id="admin-users-list" class="vertical-request-list"></div>
+      </section>
+
+      <!-- 3. ASTROLOGER MANAGEMENT -->
+      <section id="admin-sec-astrologers" class="admin-section hidden">
+        <div class="dark-card">
+          <h3 id="astro-form-heading" style="font-size:15px;font-weight:700;color:#FDE68A;margin-bottom:12px;">Add New Astrologer</h3>
+          <form id="admin-astrologer-form">
+            <input type="hidden" id="edit-astro-id" />
+            <div class="linear-card-grid">
+              <div class="dark-form-group">
+                <label>Full Name</label>
+                <input type="text" id="adm-astro-name" class="dark-input" required placeholder="Acharya Raghav Sharma" />
+              </div>
+              <div class="dark-form-group">
+                <label>Specialization</label>
+                <input type="text" id="adm-astro-spec" class="dark-input" required placeholder="Vedic, Kundli, Tarot" />
+              </div>
+              <div class="dark-form-group">
+                <label>Experience (Years)</label>
+                <input type="text" id="adm-astro-exp" class="dark-input" required placeholder="12 Years" />
+              </div>
+              <div class="dark-form-group">
+                <label>Languages</label>
+                <input type="text" id="adm-astro-lang" class="dark-input" required placeholder="Hindi, English" />
+              </div>
+              <div class="dark-form-group">
+                <label>Per-Minute Price (₹)</label>
+                <input type="number" id="adm-astro-rate" class="dark-input" min="1" required placeholder="25" />
+              </div>
+              <div class="dark-form-group">
+                <label>Profile Photo</label>
+                <input type="file" id="adm-astro-photo" class="dark-input" accept="image/*" />
+              </div>
+            </div>
+            <div class="dark-form-group">
+              <label>Short Description</label>
+              <textarea id="adm-astro-bio" class="dark-textarea" rows="2" required placeholder="Expert in career, marriage compatibility and planetary remedies..."></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" id="save-astro-btn" class="btn-gold"><i class="fa-solid fa-floppy-disk"></i> Save Astrologer</button>
+              <button type="button" id="cancel-edit-astro-btn" class="btn-outline-gold hidden">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div id="admin-astrologers-list" class="vertical-request-list"></div>
+      </section>
+
+      <!-- 4. CHAT REQUESTS (VERTICAL LINEAR LIST) -->
+      <section id="admin-sec-chat-requests" class="admin-section hidden">
+        <div id="admin-chat-requests-list" class="vertical-request-list"></div>
+      </section>
+
+      <!-- 5. LIVE CHAT MANAGEMENT -->
+      <section id="admin-sec-live-chat" class="admin-section hidden">
+        <div id="admin-active-chats-bar" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;"></div>
+        <div id="admin-chat-console" class="chat-room-container hidden">
+          <div class="chat-room-header">
+            <div>
+              <div id="adm-chat-user-title" style="font-size:14px;font-weight:700;color:#fff;">User</div>
+              <div id="adm-chat-astro-subtitle" style="font-size:11.5px;color:#FBBF24;">Consulting as Astrologer</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div id="admin-chat-timer" class="timer-badge">00:00</div>
+              <button type="button" id="admin-end-chat-btn" class="btn-gold" style="background:#EF4444;color:#fff;padding:6px 10px;font-size:11.5px;">End Session</button>
+            </div>
+          </div>
+          <div id="admin-chat-messages" class="chat-messages-feed"></div>
+          <form id="admin-chat-form" class="chat-input-bar">
+            <input type="text" id="admin-chat-input" class="dark-input" placeholder="Reply as Astrologer..." autocomplete="off" />
+            <button type="submit" class="btn-gold"><i class="fa-solid fa-paper-plane"></i></button>
+          </form>
+        </div>
+        <div id="admin-no-live-chat" class="dark-card" style="font-size:13px;color:var(--astro-muted);">Select an active consultation above or accept a pending chat request.</div>
+      </section>
+
+      <!-- 6. COMPLETED CHATS -->
+      <section id="admin-sec-completed-chats" class="admin-section hidden">
+        <div id="admin-completed-chats-list" class="vertical-request-list"></div>
+      </section>
+
+      <!-- 7. DEPOSIT REQUESTS (MANUAL QR APPROVAL / REJECTION) -->
+      <section id="admin-sec-deposits" class="admin-section hidden">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="admin-tab-btn active dep-filter-btn" data-filter="all">All Requests</button>
+          <button type="button" class="admin-tab-btn dep-filter-btn" data-filter="pending">Pending</button>
+          <button type="button" class="admin-tab-btn dep-filter-btn" data-filter="approved">Approved</button>
+          <button type="button" class="admin-tab-btn dep-filter-btn" data-filter="rejected">Rejected</button>
+        </div>
+        <div id="admin-deposits-list" class="vertical-request-list"></div>
+      </section>
+
+      <!-- 8. QR CODE MANAGEMENT -->
+      <section id="admin-sec-qr-settings" class="admin-section hidden">
+        <div class="dark-card">
+          <h3 style="font-size:15px;font-weight:700;color:#FDE68A;margin-bottom:12px;">Payment QR Code Management</h3>
+          <div id="admin-current-qr-box" class="qr-showcase"></div>
+          <div class="dark-form-group">
+            <label>Select New QR Image from Device Gallery</label>
+            <input type="file" id="admin-qr-file-input" class="dark-input" accept="image/jpeg,image/png,image/webp" />
+          </div>
+          <div id="admin-qr-new-preview" class="hidden" style="margin-bottom:12px;">
+            <p style="font-size:12px;color:#FBBF24;margin-bottom:6px;">New QR Preview (Click Save to publish):</p>
+            <img id="admin-qr-preview-img" src="" alt="New QR Preview" style="width:160px;height:160px;object-fit:contain;background:#fff;padding:6px;border-radius:10px;" />
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" id="admin-save-qr-btn" class="btn-gold"><i class="fa-solid fa-cloud-arrow-up"></i> Save & Publish QR</button>
+            <button type="button" id="admin-delete-qr-btn" class="btn-outline-gold" style="border-color:#EF4444;color:#FCA5A5;"><i class="fa-solid fa-trash"></i> Delete Active QR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. WALLET MANAGEMENT -->
+      <section id="admin-sec-wallets" class="admin-section hidden">
+        <div class="dark-card">
+          <h3 style="font-size:15px;font-weight:700;color:#FDE68A;margin-bottom:10px;">Manual Wallet Adjustment (Audited)</h3>
+          <form id="admin-manual-wallet-form">
+            <div class="linear-card-grid">
+              <div class="dark-form-group">
+                <label>User ID (e.g. AST-XXXXXX)</label>
+                <input type="text" id="adm-wallet-userid" class="dark-input" required placeholder="AST-123456" />
+              </div>
+              <div class="dark-form-group">
+                <label>Credit Amount (₹)</label>
+                <input type="number" id="adm-wallet-amount" class="dark-input" min="1" required placeholder="100" />
+              </div>
+              <div class="dark-form-group">
+                <label>Audit Reason (Mandatory)</label>
+                <input type="text" id="adm-wallet-reason" class="dark-input" required placeholder="Promotional bonus / Refund" />
+              </div>
+            </div>
+            <button type="submit" class="btn-gold"><i class="fa-solid fa-plus"></i> Credit User Wallet</button>
+          </form>
+        </div>
+        <div id="admin-wallet-users-list" class="vertical-request-list"></div>
+      </section>
+
+      <!-- 10. TRANSACTIONS -->
+      <section id="admin-sec-transactions" class="admin-section hidden">
+        <div id="admin-transactions-list" class="vertical-request-list"></div>
+      </section>
+
+      <!-- 11. WHATSAPP SETTINGS -->
+      <section id="admin-sec-whatsapp" class="admin-section hidden">
+        <div class="dark-card">
+          <h3 style="font-size:15px;font-weight:700;color:#FDE68A;margin-bottom:10px;">WhatsApp Support Configuration</h3>
+          <form id="admin-whatsapp-form">
+            <div class="dark-form-group">
+              <label>WhatsApp Support Number (with country code, e.g., 919876543210 — leave empty to hide button)</label>
+              <input type="tel" id="adm-whatsapp-number" class="dark-input" placeholder="919876543210" />
+            </div>
+            <button type="submit" class="btn-gold"><i class="fa-solid fa-floppy-disk"></i> Save WhatsApp Settings</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 12. WEBSITE SETTINGS -->
+      <section id="admin-sec-site-settings" class="admin-section hidden">
+        <div class="dark-card">
+          <h3 style="font-size:15px;font-weight:700;color:#FDE68A;margin-bottom:10px;">General Website Settings</h3>
+          <form id="admin-site-settings-form">
+            <div class="dark-form-group">
+              <label>Website Brand Name</label>
+              <input type="text" id="adm-site-name" class="dark-input" placeholder="AetherVeda AI" required />
+            </div>
+            <div class="dark-form-group">
+              <label>Top Announcement Banner (leave blank to hide)</label>
+              <input type="text" id="adm-site-announcement" class="dark-input" placeholder="Welcome to AetherVeda AI! 24/7 Live Vedic Consultations." />
+            </div>
+            <div class="dark-form-group">
+              <label>Support Contact Email / Info</label>
+              <input type="text" id="adm-site-support" class="dark-input" placeholder="support@aetherveda.in" />
+            </div>
+            <button type="submit" class="btn-gold"><i class="fa-solid fa-floppy-disk"></i> Save Website Settings</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SECTION D: MODALS (CONSULTATION DURATION, ADMIN PASSWORD, IMAGE PREVIEW, EDIT PROFILE)
+       ======================================================================== -->
+  <!-- 1. Consultation Duration & Wallet Check Modal -->
+  <div id="consultation-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:16px;font-weight:700;color:#FDE68A;">Start Live Consultation</h3>
+        <button type="button" onclick="closeModal('consultation-modal')" style="color:#CBD5E1;font-size:18px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;background:var(--astro-surface-2);padding:12px;border-radius:12px;margin-bottom:14px;">
+        <img id="modal-astro-img" src="" alt="Astrologer" class="astro-avatar" style="width:52px;height:52px;" />
+        <div>
+          <div id="modal-astro-name" style="font-weight:700;font-size:15px;">Astrologer Name</div>
+          <div id="modal-astro-exp" style="font-size:12px;color:var(--astro-muted);">Experience</div>
+          <div style="font-size:12.5px;color:#FBBF24;font-weight:600;">₹<span id="modal-astro-rate">0</span> / minute</div>
+        </div>
+      </div>
+
+      <label style="font-size:12px;font-weight:600;color:#CBD5E1;">Select Consultation Duration:</label>
+      <div class="duration-grid" id="duration-options-grid">
+        <button type="button" class="duration-pill" data-mins="1">1 Min</button>
+        <button type="button" class="duration-pill selected" data-mins="5">5 Mins</button>
+        <button type="button" class="duration-pill" data-mins="10">10 Mins</button>
+        <button type="button" class="duration-pill" data-mins="15">15 Mins</button>
+        <button type="button" class="duration-pill" data-mins="30">30 Mins</button>
+        <button type="button" class="duration-pill" data-mins="custom">Custom</button>
+      </div>
+
+      <div id="custom-duration-wrap" class="dark-form-group hidden">
+        <label for="custom-mins-input">Enter Custom Minutes (1 - 180)</label>
+        <input type="number" id="custom-mins-input" class="dark-input" min="1" max="180" value="7" />
+      </div>
+
+      <div style="background:rgba(245,158,11,0.1);border:1px solid var(--astro-border-strong);border-radius:12px;padding:12px;margin:12px 0;font-size:13px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span style="color:var(--astro-muted);">Your Wallet Balance:</span>
+          <strong style="color:#FFFFFF;">₹<span id="modal-user-wallet">0</span></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14.5px;">
+          <span style="color:#FDE68A;font-weight:600;">Total Estimated Cost:</span>
+          <strong style="color:#FBBF24;">₹<span id="modal-total-cost">0</span></strong>
+        </div>
+      </div>
+
+      <div id="insufficient-balance-box" class="hidden" style="background:var(--danger-bg);border:1px solid rgba(239,68,68,0.4);border-radius:10px;padding:10px;margin-bottom:12px;font-size:12.5px;color:#FCA5A5;">
+        Insufficient wallet balance for this duration. Please add funds to continue.
+        <button type="button" class="btn-gold" style="width:100%;margin-top:8px;" onclick="closeModal('consultation-modal');navigateUserPage('add-funds');">
+          <i class="fa-solid fa-wallet"></i> Add Funds Now
+        </button>
+      </div>
+
+      <button type="button" id="confirm-start-chat-btn" class="btn-gold" style="width:100%;">
+        <i class="fa-solid fa-comments"></i> <span>Confirm & Start Chat</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Hidden Admin Password Modal -->
+  <div id="admin-password-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:390px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:16px;font-weight:700;color:#FBBF24;"><i class="fa-solid fa-shield-halved"></i> Admin Access</h3>
+        <button type="button" onclick="closeModal('admin-password-modal')" style="color:#CBD5E1;font-size:18px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p style="font-size:12px;color:var(--astro-muted);margin-bottom:14px;">Restricted administrative console. Credentials are verified securely via backend Cloud Function.</p>
+
+      <div id="admin-login-error" class="hidden" style="background:var(--danger-bg);color:#FCA5A5;padding:9px 11px;border-radius:8px;font-size:12px;margin-bottom:12px;"></div>
+
+      <form id="admin-auth-form">
+        <div class="dark-form-group">
+          <label for="admin-secret-password">Admin Security Password</label>
+          <div style="position:relative;display:flex;align-items:center;">
+            <input type="password" id="admin-secret-password" class="dark-input" style="padding-right:38px;" placeholder="Enter Admin password" required />
+            <button type="button" class="toggle-pwd-btn" data-target="admin-secret-password" style="color:#CBD5E1;">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button type="button" onclick="closeModal('admin-password-modal')" class="btn-outline-gold" style="flex:1;">Cancel</button>
+          <button type="submit" id="admin-verify-btn" class="btn-gold" style="flex:1;">
+            <i class="fa-solid fa-lock-open"></i> <span>Secure Login</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Edit Profile Modal -->
+  <div id="edit-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:400px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:16px;font-weight:700;color:#FDE68A;">Edit Profile</h3>
+        <button type="button" onclick="closeModal('edit-profile-modal')" style="color:#CBD5E1;font-size:18px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="edit-profile-form">
+        <div class="dark-form-group">
+          <label for="edit-prof-name">Full Name</label>
+          <input type="text" id="edit-prof-name" class="dark-input" required />
+        </div>
+        <div class="dark-form-group">
+          <label for="edit-prof-photo">Update Circular Profile Photo</label>
+          <input type="file" id="edit-prof-photo" class="dark-input" accept="image/jpeg,image/png,image/webp" />
+        </div>
+        <button type="submit" id="save-profile-btn" class="btn-gold" style="width:100%;">
+          <i class="fa-solid fa-check"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Image Lightbox Preview Modal (QR & Payment Screenshots) -->
+  <div id="image-preview-modal" class="modal-backdrop hidden" onclick="closeModal('image-preview-modal')">
+    <div class="modal-box" style="max-width:520px;text-align:center;" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span id="lightbox-title" style="font-size:14px;font-weight:700;color:#FDE68A;">Preview</span>
+        <button type="button" onclick="closeModal('image-preview-modal')" style="color:#fff;font-size:18px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <img id="lightbox-img" src="" alt="Full Preview" style="max-height:72vh;width:auto;margin:0 auto;border-radius:10px;background:#fff;" />
+    </div>
+  </div>
+
+  <!-- 5. Admin Deposit Action Modal (Approve Confirm / Reject with Reason) -->
+  <div id="admin-deposit-action-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="dep-modal-heading" style="font-size:16px;font-weight:700;color:#FDE68A;">Verify Deposit</h3>
+        <button type="button" onclick="closeModal('admin-deposit-action-modal')" style="color:#CBD5E1;font-size:18px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="dep-modal-summary" style="background:var(--astro-surface-2);padding:12px;border-radius:10px;font-size:12.5px;margin-bottom:12px;"></div>
+      <div id="dep-reject-reason-group" class="dark-form-group hidden">
+        <label for="dep-reject-reason-input">Rejection Reason (Optional — shown to user)</label>
+        <input type="text" id="dep-reject-reason-input" class="dark-input" placeholder="e.g. Invalid UTR or payment not received" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" onclick="closeModal('admin-deposit-action-modal')" class="btn-outline-gold" style="flex:1;">Cancel</button>
+        <button type="button" id="dep-modal-confirm-btn" class="btn-gold" style="flex:1;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SECTION E: FIREBASE v10 MODULAR SDK & APPLICATION LOGIC
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signInWithPhoneNumber,
+      RecaptchaVerifier,
+      signOut,
+      onAuthStateChanged,
+      updateProfile,
+      sendPasswordResetEmail,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL,
+      deleteObject
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+    import {
+      getFunctions,
+      httpsCallable
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+
+    /**
+     * ==========================================================================
+     * OWNER CONFIGURATION BLOCK — REPLACE WITH YOUR FIREBASE PROJECT CREDENTIALS
+     * ==========================================================================
+     * Required Backend Cloud Functions to deploy (Node.js Firebase Functions):
+     * 1. `checkPhoneAvailability({ phone })` -> checks Firestore `users` for duplicate phone
+     * 2. `registerUserAccount({ uid, fullName, phone })` -> generates AST-XXXXXX ID, creates ₹0 wallet atomically
+     * 3. `verifyAdminAccess({ password })` -> verifies salted hash of initial password (`yash2600` in Secret Manager), sets custom claim `{ admin: true }`, enforces rate limiting
+     * 4. `approveDeposit({ depositId })` -> atomic Firestore transaction: verifies Pending + UTR uniqueness, credits exact user's wallet, writes audit log
+     * 5. `rejectDeposit({ depositId, reason })` -> marks deposit Rejected without touching wallet, writes audit log
+     * 6. `startConsultationSession({ requestId })` -> marks chat active, records server startTimestamp
+     * 7. `finalizeConsultationSession({ requestId })` -> calculates elapsed/selected duration, deducts exact fee from user wallet atomically
+     * 8. `adminCreditWallet({ targetUserId, amount, reason })` -> admin-only manual wallet credit + audit trail
+     */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD6KvDgfgVRB9Jmj6TfEopd-LPL9sDzMcI",
+      authDomain: "astro-a8952.firebaseapp.com",
+      projectId: "astro-a8952",
+      storageBucket: "astro-a8952.firebasestorage.app",
+      messagingSenderId: "878864359012",
+      appId: "1:878864359012:web:8c71ed1437295e4c650971",
+      measurementId: "G-YGPZD6XMPD"
+    };
+
+    // Detect if placeholder Firebase credentials are still present
+    function hasPlaceholderFirebaseConfig(cfg) {
+      if (!cfg || typeof cfg !== "object") return true;
+      const vals = [cfg.apiKey, cfg.authDomain, cfg.projectId, cfg.appId].filter(Boolean);
+      if (!vals.length) return true;
+      return vals.some((v) => String(v).includes("YOUR_") || String(v) === "demo-project");
+    }
+
+    // Map Firebase Auth / Cloud Functions / Firestore error codes to human-friendly messages
+    function formatFriendlyAuthError(err, fallbackText = "Unable to complete registration. Please check your details and try again.") {
+      const code = String(err?.code || "").toLowerCase();
+      const rawMsg = String(err?.message || "").trim();
+
+      if (hasPlaceholderFirebaseConfig(FIREBASE_CONFIG)) {
+        return "Firebase configuration is not set yet. Replace FIREBASE_CONFIG with your real Firebase project credentials before registering.";
+      }
+      if (rawMsg.toLowerCase().includes("timed out")) {
+        return "The request took too long to complete. Please try again.";
+      }
+      if (code === "auth/email-already-in-use" || code.includes("functions/already-exists")) {
+        return "This phone number is already registered. Please login.";
+      }
+      if (code === "auth/invalid-email") {
+        return "Invalid internal account identifier generated for this phone number. Please re-enter a 10-digit mobile number.";
+      }
+      if (code === "auth/weak-password") {
+        return "Password is too weak. Please use at least 6 characters.";
+      }
+      if (code === "auth/invalid-credential") {
+        return "Invalid credentials. Please verify your details and try again.";
+      }
+      if (code === "auth/operation-not-allowed") {
+        return "This sign-in method is disabled in Firebase Authentication (enable Email/Password and Phone sign-in in Firebase Console).";
+      }
+      if (code === "auth/network-request-failed") {
+        return "Firebase Authentication network request failed (auth/network-request-failed).";
+      }
+      if (code === "auth/too-many-requests") {
+        return "Too many attempts. Please wait a few minutes and try again.";
+      }
+      if (code === "permission-denied" || code.includes("permission-denied")) {
+        return "Firestore permission denied (permission-denied) while saving profile data.";
+      }
+      if (code === "unavailable" || code.includes("unavailable")) {
+        return "Service temporarily unavailable (unavailable). Please retry in a moment.";
+      }
+      if (code.includes("functions/internal") || rawMsg.toLowerCase() === "internal") {
+        return "Cloud Function returned an internal error (functions/internal).";
+      }
+      if (code === "auth/invalid-phone-number") {
+        return "Please enter a valid 10-digit Indian mobile number.";
+      }
+      if (code === "auth/captcha-check-failed" || code === "auth/missing-phone-number") {
+        return "reCAPTCHA verification failed or phone number is missing.";
+      }
+      if (code === "auth/code-expired" || code === "auth/invalid-verification-code") {
+        return "Invalid or expired 6-digit OTP. Please request a fresh OTP and try again.";
+      }
+
+      // Strip noisy "Firebase: Error (auth/...)." prefix if present
+      const cleaned = rawMsg.replace(/^Firebase:\s*Error\s*\([^)]+\)\.\s*/i, "").trim();
+      return cleaned || fallbackText;
+    }
+
+    function withTimeout(promise, ms = 20000, label = "Operation") {
+      let timerId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => {
+          reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s.`));
+        }, ms);
+      });
+      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
+    }
+
+    function generateUniqueUserId() {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      return `AST-${rand}`;
+    }
+
+    // Initialize Firebase Services (prevent duplicate initialization)
+    const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
+    let analytics = null;
+    try {
+      analytics = getAnalytics(app);
+    } catch (analyticsErr) {
+      console.warn("Analytics skipped:", analyticsErr);
+    }
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const functions = getFunctions(app);
+
+    // Backend Cloud Function References
+    const fnCheckPhoneAvailability = httpsCallable(functions, "checkPhoneAvailability");
+    const fnRegisterUserAccount = httpsCallable(functions, "registerUserAccount");
+    const fnVerifyAdminAccess = httpsCallable(functions, "verifyAdminAccess");
+    const fnApproveDeposit = httpsCallable(functions, "approveDeposit");
+    const fnRejectDeposit = httpsCallable(functions, "rejectDeposit");
+    const fnStartConsultation = httpsCallable(functions, "startConsultationSession");
+    const fnFinalizeConsultation = httpsCallable(functions, "finalizeConsultationSession");
+    const fnAdminCreditWallet = httpsCallable(functions, "adminCreditWallet");
+
+    // Global Application State
+    const state = {
+      currentUser: null,
+      userProfile: null,
+      isAdmin: false,
+      astrologers: [],
+      selectedAstrologer: null,
+      selectedDurationMins: 5,
+      activeChatRequestId: null,
+      activeChatUnsub: null,
+      activeMsgUnsub: null,
+      chatTimerInterval: null,
+      adminActiveChatId: null,
+      adminMsgUnsub: null,
+      adminTimerInterval: null,
+      depositFilter: "all",
+      allDeposits: [],
+      allUsers: [],
+      allChatRequests: [],
+      allTransactions: [],
+      qrData: null,
+      siteSettings: {
+        brandName: "AetherVeda AI",
+        announcement: "",
+        whatsappNumber: "",
+        supportEmail: ""
+      },
+      otpConfirmationResult: null,
+      otpCooldownTimer: null,
+      pendingScreenshotFile: null,
+      registrationInProgress: false,
+      unsubscribers: []
+    };
+
+    // Zodiac Daily Horoscope Data
+    const ZODIAC_SIGNS = [
+      { name: "Aries", icon: "♈", text: "Mars energizes your career sector today. Bold initiatives bring recognition; avoid impulsive financial commitments before evening." },
+      { name: "Taurus", icon: "♉", text: "Venus harmonizes personal relationships. A thoughtful conversation resolves lingering misunderstandings and restores emotional peace." },
+      { name: "Gemini", icon: "♊", text: "Mercury sharpens your analytical clarity. Ideal day for important negotiations, learning, and reconnecting with mentors." },
+      { name: "Cancer", icon: "♋", text: "Lunar intuition guides domestic decisions. Prioritize self-care and trust your instincts regarding family investments." },
+      { name: "Leo", icon: "♌", text: "Solar confidence radiates through creative pursuits. Leadership opportunities arise—stay receptive to collaborative advice." },
+      { name: "Virgo", icon: "♍", text: "Methodical planning yields steady progress. Organizing finances and health routines brings immediate mental relief." },
+      { name: "Libra", icon: "♎", text: "Balance returns to partnerships. Artistic inspiration and diplomatic communication open a promising new door." },
+      { name: "Scorpio", icon: "♏", text: "Deep transformation favors inner focus. Release outdated worries; strategic patience turns obstacles into advantages." },
+      { name: "Sagittarius", icon: "♐", text: "Jupiter expands your horizons. Travel plans, higher studies, or spiritual inquiry bring uplifting clarity." },
+      { name: "Capricorn", icon: "♑", text: "Saturn rewards disciplined effort. Long-term professional foundations strengthen through consistent attention to detail." },
+      { name: "Aquarius", icon: "♒", text: "Innovative ideas attract supportive allies. Community networking sparks an unexpected breakthrough." },
+      { name: "Pisces", icon: "♓", text: "Neptune heightens spiritual sensitivity. Meditation and creative expression align you with fortunate synchronicities." }
+    ];
+
+    /* ========================================================================
+       UTILITY HELPERS (TOASTS, FORMATTING, VALIDATION)
+       ======================================================================== */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return { date: "—", time: "" };
+      let d = null;
+      if (typeof ts.toDate === "function") {
+        d = ts.toDate();
+      } else if (typeof ts.seconds === "number") {
+        d = new Date(ts.seconds * 1000);
+      } else if (ts instanceof Date) {
+        d = ts;
+      } else {
+        d = new Date(ts);
+      }
+      if (!d || isNaN(d.getTime())) return { date: "—", time: "" };
+      return {
+        date: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+        time: d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+      };
+    }
+
+    function isValidIndianPhone(phone) {
+      return /^[6-9]\d{9}$/.test(String(phone || "").trim());
+    }
+
+    function phoneToAuthEmail(phone) {
+      return `91${String(phone || "").trim()}@aetherveda.local`;
+    }
+
+    function showToast(message, type = "info", light = false) {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = `toast ${type} ${light ? "light-toast" : ""}`;
+      const iconMap = {
+        success: "fa-circle-check",
+        error: "fa-circle-exclamation",
+        warning: "fa-triangle-exclamation",
+        info: "fa-sparkles"
+      };
+      const iconClass = iconMap[type] || iconMap.info;
+      toast.innerHTML = `<i class="fa-solid ${iconClass}" style="margin-top:2px;"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3600);
+    }
+
+    window.closeModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    };
+
+    window.openLightbox = function (src, title = "Preview") {
+      const img = document.getElementById("lightbox-img");
+      const ttl = document.getElementById("lightbox-title");
+      const modal = document.getElementById("image-preview-modal");
+      if (!img || !modal) return;
+      img.src = src || "";
+      if (ttl) ttl.textContent = title || "Preview";
+      modal.classList.remove("hidden");
+    };
+
+    const authWrapper = document.getElementById("auth-wrapper");
+    const loginView = document.getElementById("login-view");
+    const registerView = document.getElementById("register-view");
+
+    function clearAuthAlerts() {
+      ["reg-alert", "login-alert"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = "auth-banner-alert";
+        el.textContent = "";
+      });
+      document.querySelectorAll(".field-error-msg").forEach((el) => el.classList.remove("visible"));
+    }
+
+    function setAuthAlert(boxId, type, msg) {
+      const el = document.getElementById(boxId);
+      if (!el) return;
+      el.className = `auth-banner-alert ${type}`;
+      const icon = type === "success" ? "fa-circle-check" : "fa-circle-exclamation";
+      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(msg)}</span>`;
+    }
+
+    document.getElementById("switch-to-login-btn").addEventListener("click", () => {
+      clearAuthAlerts();
+      registerView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    });
+
+    document.getElementById("switch-to-register-btn").addEventListener("click", () => {
+      clearAuthAlerts();
+      loginView.classList.add("hidden");
+      registerView.classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".toggle-pwd-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.target;
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        const icon = btn.querySelector("i");
+        if (icon) {
+          icon.classList.toggle("fa-eye", !isHidden);
+          icon.classList.toggle("fa-eye-slash", isHidden);
+        }
+      });
+    });
+
+    const DEFAULT_REG_BTN_HTML = `<i class="fa-solid fa-sparkles"></i> <span>Register Account</span>`;
+    const VERIFY_OTP_BTN_HTML = `<i class="fa-solid fa-check-circle"></i> <span>Verify OTP & Complete Registration</span>`;
+
+    function getRegisterSubmitLabel() {
+      const otpBox = document.getElementById("otp-verification-box");
+      return otpBox && !otpBox.classList.contains("hidden") ? VERIFY_OTP_BTN_HTML : DEFAULT_REG_BTN_HTML;
+    }
+
+    function initRecaptcha() {
+      try {
+        if (window.recaptchaVerifier) {
+          try { window.recaptchaVerifier.clear(); } catch (_) {}
+          window.recaptchaVerifier = null;
+        }
+        const host = document.getElementById("recaptcha-container");
+        if (host) host.innerHTML = "";
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+          size: "invisible"
+        });
+      } catch (err) {
+        console.warn("reCAPTCHA init warning:", err);
+      }
+    }
+
+    function startOtpCooldown(seconds = 60) {
+      const resendBtn = document.getElementById("resend-otp-btn");
+      let remaining = seconds;
+      resendBtn.disabled = true;
+      resendBtn.textContent = `Resend (${remaining}s)`;
+      clearInterval(state.otpCooldownTimer);
+      state.otpCooldownTimer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(state.otpCooldownTimer);
+          resendBtn.disabled = false;
+          resendBtn.textContent = "Resend OTP";
+        } else {
+          resendBtn.textContent = `Resend (${remaining}s)`;
+        }
+      }, 1000);
+    }
+
+    // Registration Submit (Step 1: Validate & Send OTP; Step 2: Verify OTP & Create Account)
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.registrationInProgress) return;
+      clearAuthAlerts();
+
+      const fullName = document.getElementById("reg-name").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const confirmPwd = document.getElementById("reg-confirm-password").value;
+      const otpBox = document.getElementById("otp-verification-box");
+      const submitBtn = document.getElementById("reg-submit-btn");
+
+      let hasError = false;
+      if (fullName.length < 2) {
+        document.getElementById("err-reg-name").classList.add("visible");
+        hasError = true;
+      }
+      if (!isValidIndianPhone(phone)) {
+        document.getElementById("err-reg-phone").classList.add("visible");
+        hasError = true;
+      }
+      if (password.length < 6) {
+        document.getElementById("err-reg-password").classList.add("visible");
+        hasError = true;
+      }
+      if (password !== confirmPwd) {
+        document.getElementById("err-reg-confirm").classList.add("visible");
+        hasError = true;
+      }
+      if (hasError) return;
+
+      if (hasPlaceholderFirebaseConfig(FIREBASE_CONFIG)) {
+        setAuthAlert("reg-alert", "error", formatFriendlyAuthError(new Error("Missing Firebase config")));
+        return;
+      }
+
+      state.registrationInProgress = true;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="spinner"></span> <span>Processing...</span>`;
+
+      try {
+        // Step 1: Phone Uniqueness Check & OTP Dispatch
+        if (otpBox.classList.contains("hidden")) {
+          let alreadyRegistered = false;
+          try {
+            const checkRes = await withTimeout(fnCheckPhoneAvailability({ phone }), 10000, "Phone availability check");
+            alreadyRegistered = Boolean(checkRes?.data && checkRes.data.exists);
+          } catch (fnErr) {
+            const fnCode = String(fnErr?.code || "").toLowerCase();
+            if (fnCode.includes("functions/already-exists")) {
+              alreadyRegistered = true;
+            } else {
+              // Fallback uniqueness check in Firestore users collection if Cloud Function is not deployed or fails
+              try {
+                const phoneSnap = await withTimeout(
+                  getDocs(query(collection(db, "users"), where("phone", "==", phone))),
+                  10000,
+                  "Phone lookup"
+                );
+                alreadyRegistered = !phoneSnap.empty;
+              } catch (fsErr) {
+                const fsCode = String(fsErr?.code || "").toLowerCase();
+                if (!fsCode.includes("permission-denied")) {
+                  throw fsErr;
+                }
+              }
+            }
+          }
+
+          if (alreadyRegistered) {
+            setAuthAlert("reg-alert", "error", "This phone number is already registered. Please login.");
+            return;
+          }
+
+          initRecaptcha();
+          state.otpConfirmationResult = await withTimeout(
+            signInWithPhoneNumber(auth, `+91${phone}`, window.recaptchaVerifier),
+            20000,
+            "OTP sending"
+          );
+          otpBox.classList.remove("hidden");
+          startOtpCooldown(60);
+          setAuthAlert("reg-alert", "success", `OTP sent to +91 ${phone}. Enter the 6-digit code to activate.`);
+          return;
+        }
+
+        // Step 2: Verify OTP & Create Account
+        const otpCode = document.getElementById("reg-otp-code").value.trim();
+        if (!/^\d{6}$/.test(otpCode)) {
+          setAuthAlert("reg-alert", "error", "Please enter the 6-digit SMS OTP.");
+          return;
+        }
+        if (!state.otpConfirmationResult || typeof state.otpConfirmationResult.confirm !== "function") {
+          initRecaptcha();
+          state.otpConfirmationResult = await withTimeout(
+            signInWithPhoneNumber(auth, `+91${phone}`, window.recaptchaVerifier),
+            20000,
+            "OTP re-send"
+          );
+          startOtpCooldown(60);
+          setAuthAlert("reg-alert", "error", "Session refreshed. A new 6-digit OTP was sent to +91 " + phone + ".");
+          return;
+        }
+
+        await withTimeout(state.otpConfirmationResult.confirm(otpCode), 15000, "OTP verification");
+        try {
+          await withTimeout(signOut(auth), 8000, "Session reset");
+        } catch (_) {}
+
+        // Stage A: Firebase Authentication account creation (separate from profile persistence)
+        let createdUser = null;
+        try {
+          const userCred = await withTimeout(
+            createUserWithEmailAndPassword(auth, phoneToAuthEmail(phone), password),
+            15000,
+            "Account creation"
+          );
+          createdUser = userCred.user;
+          try {
+            await withTimeout(updateProfile(createdUser, { displayName: fullName }), 8000, "Profile name update");
+          } catch (_) {}
+        } catch (createErr) {
+          if (String(createErr?.code || "").toLowerCase() === "auth/email-already-in-use") {
+            setAuthAlert("reg-alert", "error", "This phone number is already registered. Please login.");
+            return;
+          }
+          throw createErr;
+        }
+
+        // Stage B: Profile persistence (never misreport Auth failure if profile write fails)
+        const profilePayload = {
+          uid: createdUser.uid,
+          userId: generateUniqueUserId(),
+          fullName,
+          phone,
+          walletBalance: 0,
+          photoURL: "",
+          createdAt: serverTimestamp()
+        };
+
+        let profileSaved = false;
+        let profileError = null;
+        try {
+          await withTimeout(
+            fnRegisterUserAccount({
+              uid: createdUser.uid,
+              fullName,
+              phone
+            }),
+            10000,
+            "Account profile setup"
+          );
+          profileSaved = true;
+        } catch (regFnErr) {
+          console.warn("registerUserAccount function fallback triggered:", regFnErr);
+          profileError = regFnErr;
+        }
+
+        if (!profileSaved) {
+          try {
+            const userDocRef = doc(db, "users", createdUser.uid);
+            const existingDoc = await withTimeout(getDoc(userDocRef), 10000, "Profile check");
+            if (existingDoc.exists()) {
+              profileSaved = true;
+              profileError = null;
+            } else {
+              await withTimeout(setDoc(userDocRef, profilePayload), 10000, "Profile save");
+              profileSaved = true;
+              profileError = null;
+            }
+          } catch (fsProfileErr) {
+            console.warn("Firestore profile save failed after Auth creation:", fsProfileErr);
+            profileError = fsProfileErr;
+          }
+        }
+
+        // Ensure primary phone+password session is active
+        if (!auth.currentUser || auth.currentUser.uid !== createdUser.uid) {
+          await withTimeout(
+            signInWithEmailAndPassword(auth, phoneToAuthEmail(phone), password),
+            12000,
+            "Session sign-in"
+          );
+        }
+
+        state.otpConfirmationResult = null;
+        clearInterval(state.otpCooldownTimer);
+        otpBox.classList.add("hidden");
+        document.getElementById("reg-otp-code").value = "";
+        document.getElementById("register-form").reset();
+        authWrapper.classList.add("hidden");
+        document.getElementById("user-app").classList.remove("hidden");
+        initUserRealtimeListeners(createdUser.uid);
+
+        if (profileSaved) {
+          showToast("Account created successfully! Welcome to AetherVeda AI.", "success", true);
+        } else {
+          const detail = formatFriendlyAuthError(profileError, "Profile record could not be saved yet.");
+          showToast(`Account created, but profile setup failed: ${detail} Please login instead of re-registering.`, "warning", true);
+        }
+      } catch (err) {
+        console.error("Registration error:", err);
+        const errCode = String(err?.code || "").toLowerCase();
+        if (
+          errCode.includes("captcha") ||
+          errCode.includes("phone") ||
+          errCode.includes("verification-code") ||
+          errCode === "auth/code-expired"
+        ) {
+          initRecaptcha();
+        }
+        setAuthAlert("reg-alert", "error", formatFriendlyAuthError(err));
+      } finally {
+        state.registrationInProgress = false;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = getRegisterSubmitLabel();
+      }
+    });
+
+    // Resend OTP
+    document.getElementById("resend-otp-btn").addEventListener("click", async () => {
+      const phone = document.getElementById("reg-phone").value.trim();
+      if (!isValidIndianPhone(phone)) return;
+      const resendBtn = document.getElementById("resend-otp-btn");
+      resendBtn.disabled = true;
+      try {
+        initRecaptcha();
+        state.otpConfirmationResult = await withTimeout(
+          signInWithPhoneNumber(auth, `+91${phone}`, window.recaptchaVerifier),
+          20000,
+          "OTP resend"
+        );
+        startOtpCooldown(60);
+        showToast("New OTP dispatched to +91 " + phone, "success", true);
+      } catch (err) {
+        resendBtn.disabled = false;
+        setAuthAlert("reg-alert", "error", formatFriendlyAuthError(err, "Unable to resend OTP right now."));
+      }
+    });
+
+    // Login Form Submit
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthAlerts();
+
+      const phone = document.getElementById("login-phone").value.trim();
+      const password = document.getElementById("login-password").value;
+      const loginBtn = document.getElementById("login-submit-btn");
+
+      if (!isValidIndianPhone(phone)) {
+        document.getElementById("err-login-phone").classList.add("visible");
+        return;
+      }
+      if (!password) {
+        document.getElementById("err-login-password").classList.add("visible");
+        return;
+      }
+
+      loginBtn.disabled = true;
+      const orig = loginBtn.innerHTML;
+      loginBtn.innerHTML = `<span class="spinner"></span> <span>Signing In...</span>`;
+
+      try {
+        await withTimeout(
+          signInWithEmailAndPassword(auth, phoneToAuthEmail(phone), password),
+          15000,
+          "Sign in"
+        );
+        authWrapper.classList.add("hidden");
+        document.getElementById("user-app").classList.remove("hidden");
+        showToast("Welcome back!", "success", true);
+      } catch (err) {
+        console.error("Login error:", err);
+        const code = String(err?.code || "").toLowerCase();
+        if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-email") {
+          setAuthAlert("login-alert", "error", "Invalid mobile number or password. Please try again.");
+        } else {
+          setAuthAlert("login-alert", "error", formatFriendlyAuthError(err, "Invalid mobile number or password. Please try again."));
+        }
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = orig;
+      }
+    });
+
+    // Forgot Password Handler
+    document.getElementById("forgot-pwd-btn").addEventListener("click", async () => {
+      const phone = document.getElementById("login-phone").value.trim();
+      if (!isValidIndianPhone(phone)) {
+        setAuthAlert("login-alert", "error", "Enter your 10-digit registered mobile number first, then tap Forgot Password.");
+        return;
+      }
+      const forgotBtn = document.getElementById("forgot-pwd-btn");
+      forgotBtn.disabled = true;
+      try {
+        await withTimeout(sendPasswordResetEmail(auth, phoneToAuthEmail(phone)), 12000, "Password reset");
+        setAuthAlert("login-alert", "success", "Password reset instructions initiated. Contact support if SMS recovery is needed.");
+      } catch (err) {
+        setAuthAlert("login-alert", "error", formatFriendlyAuthError(err, "Unable to process password reset."));
+      } finally {
+        forgotBtn.disabled = false;
+      }
+    });
+
+    // Logout
+    document.getElementById("user-logout-btn").addEventListener("click", async () => {
+      cleanupListeners();
+      try {
+        await withTimeout(signOut(auth), 10000, "Logout");
+      } catch (_) {}
+      document.getElementById("user-app").classList.add("hidden");
+      document.getElementById("admin-panel").classList.add("hidden");
+      loginView.classList.remove("hidden");
+      registerView.classList.add("hidden");
+      authWrapper.classList.remove("hidden");
+      showToast("Logged out securely.", "info", true);
+    });
+
+    /* ========================================================================
+       AUTH STATE OBSERVER & REAL-TIME DATA SUBSCRIPTIONS
+       ======================================================================== */
+    onAuthStateChanged(auth, async (user) => {
+      if (state.registrationInProgress) return;
+      cleanupListeners();
+      state.currentUser = user;
+
+      if (!user) {
+        state.userProfile = null;
+        state.isAdmin = false;
+        document.getElementById("user-app").classList.add("hidden");
+        document.getElementById("admin-panel").classList.add("hidden");
+        authWrapper.classList.remove("hidden");
+        return;
+      }
+
+      // Check Custom Claims for Admin Role
+      const tokenResult = await user.getIdTokenResult(true);
+      state.isAdmin = Boolean(tokenResult.claims && tokenResult.claims.admin);
+
+      authWrapper.classList.add("hidden");
+      document.getElementById("user-app").classList.remove("hidden");
+
+      initUserRealtimeListeners(user.uid);
+      if (state.isAdmin) {
+        initAdminRealtimeListeners();
+      }
+    });
+
+    function cleanupListeners() {
+      state.unsubscribers.forEach((unsub) => {
+        try { unsub(); } catch (_) {}
+      });
+      state.unsubscribers = [];
+      clearInterval(state.chatTimerInterval);
+      clearInterval(state.adminTimerInterval);
+    }
+
+    function initUserRealtimeListeners(uid) {
+      // 1. User Profile & Live Wallet Balance
+      const userUnsub = onSnapshot(doc(db, "users", uid), (snap) => {
+        if (snap.exists()) {
+          state.userProfile = { id: snap.id, ...snap.data() };
+          updateUserProfileUI();
+        }
+      });
+      state.unsubscribers.push(userUnsub);
+
+      // 2. Website & WhatsApp Settings
+      const settingsUnsub = onSnapshot(doc(db, "settings", "general"), (snap) => {
+        if (snap.exists()) {
+          state.siteSettings = { ...state.siteSettings, ...snap.data() };
+          applyWebsiteSettingsUI();
+        }
+      });
+      state.unsubscribers.push(settingsUnsub);
+
+      // 3. Active QR Code Settings
+      const qrUnsub = onSnapshot(doc(db, "settings", "paymentQR"), (snap) => {
+        state.qrData = snap.exists() ? snap.data() : null;
+        renderUserQRDisplay();
+        if (state.isAdmin) renderAdminQRDisplay();
+      });
+      state.unsubscribers.push(qrUnsub);
+
+      // 4. Astrologers Collection
+      const astroUnsub = onSnapshot(collection(db, "astrologers"), (snap) => {
+        state.astrologers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAstrologersUI();
+        if (state.isAdmin) renderAdminAstrologers();
+      });
+      state.unsubscribers.push(astroUnsub);
+
+      // 5. User's Deposit Requests (Real-time Status Updates)
+      const depQuery = query(collection(db, "depositRequests"), where("uid", "==", uid));
+      const depUnsub = onSnapshot(depQuery, (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderUserDepositHistory(list);
+      });
+      state.unsubscribers.push(depUnsub);
+
+      // 6. User's Active or Pending Chat Request
+      const chatReqQuery = query(collection(db, "chatRequests"), where("uid", "==", uid));
+      const chatReqUnsub = onSnapshot(chatReqQuery, (snap) => {
+        const reqs = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        const liveReq = reqs.find((r) => r.status === "pending" || r.status === "accepted");
+        if (liveReq) {
+          openUserConsultationRoom(liveReq);
+        }
+      });
+      state.unsubscribers.push(chatReqUnsub);
+    }
+
+    function updateUserProfileUI() {
+      const p = state.userProfile;
+      if (!p) return;
+      const bal = Number(p.walletBalance || 0).toFixed(0);
+      document.getElementById("header-wallet-balance").textContent = bal;
+      document.getElementById("home-wallet-balance").textContent = bal;
+      document.getElementById("astro-page-wallet").textContent = bal;
+      document.getElementById("funds-wallet-balance").textContent = bal;
+      document.getElementById("profile-wallet-balance").textContent = bal;
+
+      document.getElementById("profile-full-name").textContent = p.fullName || "User";
+      document.getElementById("profile-phone-display").textContent = `+91 ${p.phone || ""}`;
+      document.getElementById("profile-user-id").textContent = p.userId || "AST-PENDING";
+      document.getElementById("profile-joined-date").textContent = formatDateTime(p.createdAt).date;
+
+      if (p.photoURL) {
+        document.getElementById("profile-avatar-img").src = p.photoURL;
+      }
+    }
+
+    function applyWebsiteSettingsUI() {
+      const s = state.siteSettings;
+      document.querySelectorAll(".site-brand-name").forEach((el) => {
+        el.textContent = s.brandName || "AetherVeda AI";
+      });
+
+      const annBar = document.getElementById("site-announcement-bar");
+      if (s.announcement && s.announcement.trim()) {
+        document.getElementById("site-announcement-text").textContent = s.announcement;
+        annBar.classList.remove("hidden");
+      } else {
+        annBar.classList.add("hidden");
+      }
+
+      const waBtn = document.getElementById("home-whatsapp-btn");
+      const cleanWa = (s.whatsappNumber || "").replace(/\D/g, "");
+      if (cleanWa) {
+        waBtn.href = `https://wa.me/${cleanWa}?text=${encodeURIComponent("Hello, I need support regarding astrology consultation.")}`;
+        waBtn.classList.remove("hidden");
+      } else {
+        waBtn.classList.add("hidden");
+      }
+    }
+
+    /* ========================================================================
+       USER NAVIGATION & DAILY HOROSCOPE
+       ======================================================================== */
+    window.navigateUserPage = function (pageName) {
+      document.querySelectorAll(".user-page").forEach((sec) => sec.classList.add("hidden"));
+      document.getElementById(`page-${pageName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".desktop-nav-btn, .bottom-nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.page === pageName);
+      });
+
+      if (pageName === "profile") {
+        showProfileSubTab("transactions");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.querySelectorAll(".desktop-nav-btn, .bottom-nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => navigateUserPage(btn.dataset.page));
+    });
+
+    function initZodiacHoroscope() {
+      const strip = document.getElementById("zodiac-strip");
+      const box = document.getElementById("horoscope-display");
+      strip.innerHTML = ZODIAC_SIGNS.map((z, idx) => `
+        <button type="button" class="zodiac-chip ${idx === 0 ? "active" : ""}" data-idx="${idx}">
+          <span class="z-icon">${z.icon}</span>
+          <span class="z-name">${z.name}</span>
+        </button>
+      `).join("");
+
+      const selectSign = (idx) => {
+        const z = ZODIAC_SIGNS[idx];
+        strip.querySelectorAll(".zodiac-chip").forEach((c, i) => c.classList.toggle("active", i === idx));
+        box.innerHTML = `<strong style="color:#FBBF24;">${z.icon} ${z.name} Today:</strong> ${escapeHtml(z.text)}`;
+      };
+
+      strip.querySelectorAll(".zodiac-chip").forEach((chip) => {
+        chip.addEventListener("click", () => selectSign(Number(chip.dataset.idx)));
+      });
+      selectSign(0);
+    }
+    initZodiacHoroscope();
+
+    /* ========================================================================
+       ASTROLOGER CARDS & CONSULTATION DURATION POPUP
+       ======================================================================== */
+    function renderAstrologersUI() {
+      const activeList = state.astrologers.filter((a) => a.active !== false);
+      const cardHtml = (a) => `
+        <article class="astro-card">
+          <div>
+            <div class="astro-card-top">
+              <img src="${escapeHtml(a.photoURL || "https://placehold.co/120x120/2E1065/FBBF24?text=Astro")}" alt="${escapeHtml(a.name)}" class="astro-avatar" />
+              <div class="astro-info">
+                <h3>${escapeHtml(a.name)}</h3>
+                <div class="astro-spec">${escapeHtml(a.specialization)}</div>
+                <div class="astro-meta"><i class="fa-solid fa-briefcase"></i> ${escapeHtml(a.experience)} • <i class="fa-solid fa-language"></i> ${escapeHtml(a.language || "Hindi, English")}</div>
+              </div>
+            </div>
+            <p class="astro-bio" style="margin-top:9px;">${escapeHtml(a.description)}</p>
+          </div>
+          <div class="astro-card-footer">
+            <div class="astro-rate">₹${Number(a.ratePerMinute || 0)} <span>/ min</span></div>
+            <button type="button" class="btn-gold" style="padding:8px 14px;font-size:12.5px;" onclick="openConsultationModal('${a.id}')">
+              <i class="fa-solid fa-comments"></i> Chat Now
+            </button>
+          </div>
+        </article>
+      `;
+
+      const emptyHtml = `<div class="dark-card" style="grid-column:1/-1;text-align:center;color:var(--astro-muted);">No active astrologers available right now. Please check back shortly.</div>`;
+
+      document.getElementById("home-featured-astrologers").innerHTML = activeList.length
+        ? activeList.slice(0, 4).map(cardHtml).join("")
+        : emptyHtml;
+
+      document.getElementById("all-astrologers-grid").innerHTML = activeList.length
+        ? activeList.map(cardHtml).join("")
+        : emptyHtml;
+    }
+
+    window.openConsultationModal = function (astroId) {
+      const astro = state.astrologers.find((a) => a.id === astroId);
+      if (!astro) return;
+      state.selectedAstrologer = astro;
+      state.selectedDurationMins = 5;
+
+      document.getElementById("modal-astro-img").src = astro.photoURL || "https://placehold.co/120x120/2E1065/FBBF24?text=Astro";
+      document.getElementById("modal-astro-name").textContent = astro.name;
+      document.getElementById("modal-astro-exp").textContent = `${astro.specialization} • ${astro.experience}`;
+      document.getElementById("modal-astro-rate").textContent = astro.ratePerMinute;
+
+      document.querySelectorAll(".duration-pill").forEach((p) => p.classList.toggle("selected", p.dataset.mins === "5"));
+      document.getElementById("custom-duration-wrap").classList.add("hidden");
+
+      recalculateConsultationCost();
+      document.getElementById("consultation-modal").classList.remove("hidden");
+    };
+
+    document.querySelectorAll(".duration-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".duration-pill").forEach((p) => p.classList.remove("selected"));
+        pill.classList.add("selected");
+        const val = pill.dataset.mins;
+        if (val === "custom") {
+          document.getElementById("custom-duration-wrap").classList.remove("hidden");
+          state.selectedDurationMins = Math.max(1, Number(document.getElementById("custom-mins-input").value || 1));
+        } else {
+          document.getElementById("custom-duration-wrap").classList.add("hidden");
+          state.selectedDurationMins = Number(val);
+        }
+        recalculateConsultationCost();
+      });
+    });
+
+    document.getElementById("custom-mins-input").addEventListener("input", (e) => {
+      state.selectedDurationMins = Math.max(1, Number(e.target.value || 1));
+      recalculateConsultationCost();
+    });
+
+    function recalculateConsultationCost() {
+      if (!state.selectedAstrologer) return;
+      const rate = Number(state.selectedAstrologer.ratePerMinute || 0);
+      const total = rate * state.selectedDurationMins;
+      const wallet = Number(state.userProfile?.walletBalance || 0);
+
+      document.getElementById("modal-user-wallet").textContent = wallet;
+      document.getElementById("modal-total-cost").textContent = total;
+
+      const insufficient = wallet < total;
+      document.getElementById("insufficient-balance-box").classList.toggle("hidden", !insufficient);
+      document.getElementById("confirm-start-chat-btn").disabled = insufficient;
+    }
+
+    // Confirm & Create Real-Time Chat Request
+    document.getElementById("confirm-start-chat-btn").addEventListener("click", async () => {
+      if (!state.selectedAstrologer || !state.userProfile) return;
+      const rate = Number(state.selectedAstrologer.ratePerMinute || 0);
+      const mins = state.selectedDurationMins;
+      const totalAmount = rate * mins;
+
+      if (Number(state.userProfile.walletBalance || 0) < totalAmount) {
+        showToast("Insufficient wallet balance. Please add funds.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("confirm-start-chat-btn");
+      btn.disabled = true;
+
+      try {
+        const reqRef = await addDoc(collection(db, "chatRequests"), {
+          uid: state.currentUser.uid,
+          userId: state.userProfile.userId || "",
+          userName: state.userProfile.fullName || "User",
+          userPhone: state.userProfile.phone || "",
+          astrologerId: state.selectedAstrologer.id,
+          astrologerName: state.selectedAstrologer.name,
+          astrologerPhoto: state.selectedAstrologer.photoURL || "",
+          durationMinutes: mins,
+          ratePerMinute: rate,
+          totalAmount: totalAmount,
+          walletSnapshot: Number(state.userProfile.walletBalance || 0),
+          status: "pending",
+          deducted: false,
+          createdAt: serverTimestamp()
+        });
+
+        closeModal("consultation-modal");
+        navigateUserPage("astrologers");
+        showToast("Consultation request sent! Waiting for astrologer to join...", "success");
+        openUserConsultationRoom({
+          id: reqRef.id,
+          astrologerName: state.selectedAstrologer.name,
+          astrologerPhoto: state.selectedAstrologer.photoURL,
+          durationMinutes: mins,
+          status: "pending"
+        });
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to initiate chat request: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ========================================================================
+       USER LIVE CONSULTATION ROOM & TIMER
+       ======================================================================== */
+    function openUserConsultationRoom(req) {
+      state.activeChatRequestId = req.id;
+      document.getElementById("astrologers-directory-view").classList.add("hidden");
+      document.getElementById("user-consultation-room").classList.remove("hidden");
+
+      document.getElementById("room-astro-photo").src = req.astrologerPhoto || "https://placehold.co/96x96/2E1065/FBBF24?text=A";
+      document.getElementById("room-astro-name").textContent = req.astrologerName || "Astrologer";
+
+      if (state.activeChatUnsub) state.activeChatUnsub();
+      state.activeChatUnsub = onSnapshot(doc(db, "chatRequests", req.id), (snap) => {
+        if (!snap.exists()) return;
+        const data = { id: snap.id, ...snap.data() };
+        const statusEl = document.getElementById("room-session-status");
+        const inputEl = document.getElementById("user-chat-input");
+        const sendBtn = document.getElementById("user-chat-send-btn");
+
+        if (data.status === "pending") {
+          statusEl.textContent = "Waiting for astrologer to accept...";
+          inputEl.disabled = true;
+          sendBtn.disabled = true;
+        } else if (data.status === "accepted") {
+          statusEl.textContent = "Live Consultation Active";
+          statusEl.style.color = "#34D399";
+          inputEl.disabled = false;
+          sendBtn.disabled = false;
+          startSynchronizedTimer(data, "user-chat-timer", true);
+        } else if (data.status === "rejected") {
+          statusEl.textContent = "Request declined by astrologer.";
+          statusEl.style.color = "#F87171";
+          inputEl.disabled = true;
+          sendBtn.disabled = true;
+          clearInterval(state.chatTimerInterval);
+        } else if (data.status === "completed") {
+          statusEl.textContent = "Consultation Completed";
+          statusEl.style.color = "#A79EC2";
+          inputEl.disabled = true;
+          sendBtn.disabled = true;
+          clearInterval(state.chatTimerInterval);
+        }
+      });
+
+      if (state.activeMsgUnsub) state.activeMsgUnsub();
+      const msgQuery = query(collection(db, "chatMessages"), where("requestId", "==", req.id));
+      state.activeMsgUnsub = onSnapshot(msgQuery, (snap) => {
+        const msgs = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+        renderChatMessages("user-chat-messages", msgs, "user");
+      });
+    }
+
+    function startSynchronizedTimer(reqData, timerElementId, isUserSide) {
+      const intervalKey = isUserSide ? "chatTimerInterval" : "adminTimerInterval";
+      clearInterval(state[intervalKey]);
+
+      const totalSeconds = Number(reqData.durationMinutes || 1) * 60;
+      const startedMs = reqData.acceptedAt?.toMillis ? reqData.acceptedAt.toMillis() : Date.now();
+
+      const tick = async () => {
+        const elapsedSec = Math.floor((Date.now() - startedMs) / 1000);
+        const leftSec = Math.max(0, totalSeconds - elapsedSec);
+        const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
+        const ss = String(leftSec % 60).padStart(2, "0");
+        const el = document.getElementById(timerElementId);
+        if (el) el.textContent = `${mm}:${ss}`;
+
+        if (leftSec <= 0) {
+          clearInterval(state[intervalKey]);
+          if (reqData.status === "accepted" && !reqData.deducted) {
+            try {
+              await fnFinalizeConsultation({ requestId: reqData.id });
+              showToast("Consultation time completed. Wallet updated.", "info");
+            } catch (err) {
+              console.error("Finalize session error:", err);
+            }
+          }
+        }
+      };
+
+      tick();
+      state[intervalKey] = setInterval(tick, 1000);
+    }
+
+    function renderChatMessages(containerId, messages, viewerRole) {
+      const feed = document.getElementById(containerId);
+      if (!messages.length) {
+        feed.innerHTML = `<div style="text-align:center;font-size:12px;color:var(--astro-muted);margin:auto;">Conversation messages will appear here in real time.</div>`;
+        return;
+      }
+      feed.innerHTML = messages.map((m) => {
+        const isMine = m.senderRole === viewerRole;
+        const dt = formatDateTime(m.createdAt);
+        return `
+          <div class="msg-bubble ${isMine ? "sent" : "received"}">
+            <div>${escapeHtml(m.text)}</div>
+            <div class="msg-meta">${dt.time} ${isMine ? "• Delivered" : ""}</div>
+          </div>
+        `;
+      }).join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    document.getElementById("user-chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("user-chat-input");
+      const text = input.value.trim();
+      if (!text || !state.activeChatRequestId) return;
+      input.value = "";
+      try {
+        await addDoc(collection(db, "chatMessages"), {
+          requestId: state.activeChatRequestId,
+          senderRole: "user",
+          senderUid: state.currentUser.uid,
+          text,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        showToast("Message failed to send.", "error");
+      }
+    });
+
+    document.getElementById("leave-room-btn").addEventListener("click", () => {
+      document.getElementById("user-consultation-room").classList.add("hidden");
+      document.getElementById("astrologers-directory-view").classList.remove("hidden");
+    });
+
+    /* ========================================================================
+       ADD FUNDS — MANUAL QR DISPLAY, SCREENSHOT UPLOAD & DEPOSIT SUBMISSION
+       ======================================================================== */
+    function renderUserQRDisplay() {
+      const container = document.getElementById("user-qr-container");
+      if (!state.qrData || !state.qrData.imageUrl) {
+        container.innerHTML = `
+          <div style="padding:18px 10px;color:#FCA5A5;font-size:13px;">
+            <i class="fa-solid fa-circle-exclamation" style="font-size:22px;margin-bottom:8px;display:block;"></i>
+            Payment QR is currently unavailable. Please contact support.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="qr-image-frame" onclick="openLightbox('${escapeHtml(state.qrData.imageUrl)}', 'Official Payment QR Code')">
+          <img src="${escapeHtml(state.qrData.imageUrl)}" alt="Scan to Pay QR" />
+        </div>
+        <button type="button" class="btn-outline-gold" style="padding:5px 12px;font-size:11.5px;" onclick="openLightbox('${escapeHtml(state.qrData.imageUrl)}', 'Official Payment QR Code')">
+          <i class="fa-solid fa-magnifying-glass-plus"></i> Enlarge QR Code
+        </button>
+      `;
+    }
+
+    // Payment Screenshot File Picker & Preview
+    const screenshotInput = document.getElementById("dep-screenshot-input");
+    document.getElementById("trigger-screenshot-btn").addEventListener("click", () => screenshotInput.click());
+
+    screenshotInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+      if (!allowed.includes(file.type)) {
+        showToast("Only JPG, JPEG, PNG, or WEBP images are allowed.", "error");
+        screenshotInput.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("Screenshot file size must be under 5MB.", "error");
+        screenshotInput.value = "";
+        return;
+      }
+
+      state.pendingScreenshotFile = file;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById("dep-screenshot-preview-img").src = ev.target.result;
+        document.getElementById("dep-screenshot-preview-wrap").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("remove-screenshot-btn").addEventListener("click", () => {
+      state.pendingScreenshotFile = null;
+      screenshotInput.value = "";
+      document.getElementById("dep-screenshot-preview-wrap").classList.add("hidden");
+    });
+
+    // Submit Deposit Request
+    document.getElementById("deposit-request-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("dep-amount").value);
+      const utr = document.getElementById("dep-utr").value.trim();
+      const submitBtn = document.getElementById("submit-deposit-btn");
+
+      if (!amount || amount <= 0 || isNaN(amount)) {
+        showToast("Please enter a valid positive deposit amount.", "error");
+        return;
+      }
+      if (!/^\d{12}$/.test(utr)) {
+        showToast("UTR must contain exactly 12 numeric digits.", "error");
+        return;
+      }
+      if (!state.pendingScreenshotFile) {
+        showToast("Please upload your payment screenshot before submitting.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const origHtml = submitBtn.innerHTML;
+      submitBtn.innerHTML = `<span class="spinner"></span> <span>Submitting Verification...</span>`;
+
+      try {
+        // Check UTR uniqueness before uploading
+        const dupSnap = await getDocs(query(collection(db, "depositRequests"), where("utr", "==", utr)));
+        if (!dupSnap.empty) {
+          showToast("This 12-digit UTR number has already been submitted.", "error");
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origHtml;
+          return;
+        }
+
+        const depositRequestId = "DEP-" + Date.now().toString().slice(-8) + Math.floor(10 + Math.random() * 89);
+        const filePath = `depositScreenshots/${state.currentUser.uid}/${depositRequestId}_${state.pendingScreenshotFile.name}`;
+        const fileRef = storageRef(storage, filePath);
+        await uploadBytes(fileRef, state.pendingScreenshotFile);
+        const screenshotUrl = await getDownloadURL(fileRef);
+
+        await addDoc(collection(db, "depositRequests"), {
+          depositRequestId,
+          uid: state.currentUser.uid,
+          userId: state.userProfile?.userId || "",
+          userName: state.userProfile?.fullName || "User",
+          userPhone: state.userProfile?.phone || "",
+          walletSnapshot: Number(state.userProfile?.walletBalance || 0),
+          amount,
+          utr,
+          screenshotUrl,
+          status: "pending",
+          rejectionReason: "",
+          createdAt: serverTimestamp()
+        });
+
+        // Reset form
+        e.target.reset();
+        state.pendingScreenshotFile = null;
+        document.getElementById("dep-screenshot-preview-wrap").classList.add("hidden");
+
+        showToast("Deposit request submitted successfully. Your payment is awaiting Admin verification.", "success");
+      } catch (err) {
+        console.error("Deposit error:", err);
+        showToast("Error submitting deposit: " + err.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origHtml;
+      }
+    });
+
+    function renderUserDepositHistory(list) {
+      const container = document.getElementById("user-deposit-history-list");
+      if (!list.length) {
+        container.innerHTML = `<div class="dark-card" style="font-size:13px;color:var(--astro-muted);">No deposit requests found.</div>`;
+        return;
+      }
+      container.innerHTML = list.map((d) => {
+        const dt = formatDateTime(d.createdAt);
+        let badgeHtml = `<span class="badge badge-pending"><i class="fa-solid fa-clock"></i> Pending</span>`;
+        if (d.status === "approved") {
+          badgeHtml = `<span class="badge badge-approved"><i class="fa-solid fa-check"></i> Approved</span>`;
+        } else if (d.status === "rejected") {
+          badgeHtml = `<span class="badge badge-rejected"><i class="fa-solid fa-xmark"></i> Deposit Failed</span>`;
+        }
+        return `
+          <div class="linear-request-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:13.5px;color:#FDE68A;">${escapeHtml(d.depositRequestId)} — ₹${Number(d.amount)}</strong>
+              ${badgeHtml}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#CBD5E1;">
+              <div>
+                <div>UTR: <strong>${escapeHtml(d.utr)}</strong></div>
+                <div style="color:var(--astro-muted);font-size:11px;">${dt.date} ${dt.time}</div>
+                ${d.status === "rejected" && d.rejectionReason ? `<div style="color:#FCA5A5;margin-top:4px;">Reason: ${escapeHtml(d.rejectionReason)}</div>` : ""}
+              </div>
+              <img src="${escapeHtml(d.screenshotUrl)}" alt="Receipt" class="thumb-img" onclick="openLightbox('${escapeHtml(d.screenshotUrl)}', 'Deposit Receipt ${escapeHtml(d.depositRequestId)}')" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ========================================================================
+       PROFILE EDITING & SUB-TABS (TRANSACTIONS, DEPOSITS, CHATS)
+       ======================================================================== */
+    window.openEditProfileModal = function () {
+      document.getElementById("edit-prof-name").value = state.userProfile?.fullName || "";
+      document.getElementById("edit-prof-photo").value = "";
+      document.getElementById("edit-profile-modal").classList.remove("hidden");
+    };
+
+    document.getElementById("edit-profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newName = document.getElementById("edit-prof-name").value.trim();
+      const photoFile = document.getElementById("edit-prof-photo").files[0];
+      if (newName.length < 2) {
+        showToast("Please enter a valid name.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("save-profile-btn");
+      btn.disabled = true;
+      try {
+        const updates = { fullName: newName };
+        if (photoFile) {
+          const pRef = storageRef(storage, `profilePhotos/${state.currentUser.uid}/avatar_${Date.now()}`);
+          await uploadBytes(pRef, photoFile);
+          updates.photoURL = await getDownloadURL(pRef);
+        }
+        await updateDoc(doc(db, "users", state.currentUser.uid), updates);
+        closeModal("edit-profile-modal");
+        showToast("Profile updated successfully.", "success");
+      } catch (err) {
+        showToast("Profile update failed: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.showProfileSubTab = async function (tab) {
+      const titleEl = document.getElementById("profile-subtab-title");
+      const contentEl = document.getElementById("profile-subtab-content");
+      contentEl.innerHTML = `<p style="font-size:12.5px;color:var(--astro-muted);">Loading...</p>`;
+
+      if (tab === "transactions") {
+        titleEl.textContent = "Wallet Transaction History";
+        const snap = await getDocs(query(collection(db, "transactions"), where("uid", "==", state.currentUser.uid)));
+        const items = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        contentEl.innerHTML = items.length ? items.map((t) => {
+          const dt = formatDateTime(t.createdAt);
+          const isCredit = t.type === "credit";
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12.5px;">
+              <div>
+                <div style="font-weight:600;color:#fff;">${escapeHtml(t.description || t.type)}</div>
+                <div style="font-size:11px;color:var(--astro-muted);">${dt.date} ${dt.time}</div>
+              </div>
+              <strong style="color:${isCredit ? "#34D399" : "#F87171"};">${isCredit ? "+" : "-"}₹${Number(t.amount)}</strong>
+            </div>
+          `;
+        }).join("") : `<p style="font-size:12.5px;color:var(--astro-muted);">No wallet transactions yet.</p>`;
+      } else if (tab === "deposits") {
+        titleEl.textContent = "Deposit History";
+        const snap = await getDocs(query(collection(db, "depositRequests"), where("uid", "==", state.currentUser.uid)));
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        contentEl.innerHTML = items.length ? items.map((d) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12.5px;">
+            <div>
+              <strong>${escapeHtml(d.depositRequestId)}</strong> • ₹${d.amount}
+              <div style="font-size:11px;color:var(--astro-muted);">UTR: ${escapeHtml(d.utr)}</div>
+            </div>
+            <span class="badge badge-${d.status}">${d.status === "rejected" ? "Deposit Failed" : d.status.toUpperCase()}</span>
+          </div>
+        `).join("") : `<p style="font-size:12.5px;color:var(--astro-muted);">No deposit history found.</p>`;
+      } else if (tab === "chats") {
+        titleEl.textContent = "Consultation History";
+        const snap = await getDocs(query(collection(db, "chatRequests"), where("uid", "==", state.currentUser.uid)));
+        const items = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        contentEl.innerHTML = items.length ? items.map((c) => {
+          const dt = formatDateTime(c.createdAt);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12.5px;">
+              <div>
+                <strong>${escapeHtml(c.astrologerName)}</strong> (${c.durationMinutes} mins)
+                <div style="font-size:11px;color:var(--astro-muted);">${dt.date} ${dt.time} • ₹${c.totalAmount}</div>
+              </div>
+              <span class="badge badge-${c.status === "rejected" ? "rejected" : "completed"}">${escapeHtml(c.status)}</span>
+            </div>
+          `;
+        }).join("") : `<p style="font-size:12.5px;color:var(--astro-muted);">No consultations yet.</p>`;
+      }
+    };
+
+    /* ========================================================================
+       HIDDEN ADMIN ACCESS TRIGGER (5 TAPS ON WEBSITE LOGO) & BACKEND AUTH
+       ======================================================================== */
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    document.getElementById("secret-logo-trigger").addEventListener("click", () => {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2800);
+
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        if (state.isAdmin) {
+          openAdminDashboard();
+        } else {
+          document.getElementById("admin-login-error").classList.add("hidden");
+          document.getElementById("admin-secret-password").value = "";
+          document.getElementById("admin-password-modal").classList.remove("hidden");
+        }
+      }
+    });
+
+    // Verify Admin Password via Secure Backend Cloud Function (No hardcoded password in frontend)
+    document.getElementById("admin-auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pwd = document.getElementById("admin-secret-password").value;
+      const errBox = document.getElementById("admin-login-error");
+      const verifyBtn = document.getElementById("admin-verify-btn");
+
+      errBox.classList.add("hidden");
+      verifyBtn.disabled = true;
+      const orig = verifyBtn.innerHTML;
+      verifyBtn.innerHTML = `<span class="spinner"></span> <span>Verifying...</span>`;
+
+      try {
+        const res = await fnVerifyAdminAccess({ password: pwd });
+        if (res.data && res.data.authorized) {
+          if (res.data.customToken) {
+            await signInWithCustomToken(auth, res.data.customToken);
+          } else {
+            await auth.currentUser.getIdToken(true);
+          }
+          state.isAdmin = true;
+          closeModal("admin-password-modal");
+          initAdminRealtimeListeners();
+          openAdminDashboard();
+          showToast("Admin access verified.", "success");
+        } else {
+          throw new Error("Invalid Admin credentials.");
+        }
+      } catch (err) {
+        errBox.textContent = err.message || "Authentication denied. Repeated attempts are rate-limited.";
+        errBox.classList.remove("hidden");
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.innerHTML = orig;
+      }
+    });
+
+    function openAdminDashboard() {
+      document.getElementById("user-app").classList.add("hidden");
+      document.getElementById("admin-panel").classList.remove("hidden");
+    }
+
+    document.getElementById("admin-exit-to-site-btn").addEventListener("click", () => {
+      document.getElementById("admin-panel").classList.add("hidden");
+      document.getElementById("user-app").classList.remove("hidden");
+    });
+
+    document.getElementById("admin-logout-btn").addEventListener("click", async () => {
+      state.isAdmin = false;
+      document.getElementById("admin-panel").classList.add("hidden");
+      cleanupListeners();
+      await signOut(auth);
+      showToast("Admin session closed.", "info", true);
+    });
+
+    // Admin Section Switcher
+    document.querySelectorAll("#admin-nav-strip .admin-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#admin-nav-strip .admin-tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".admin-section").forEach((sec) => sec.classList.add("hidden"));
+        document.getElementById(`admin-sec-${btn.dataset.adminSec}`).classList.remove("hidden");
+      });
+    });
+
+    /* ========================================================================
+       ADMIN REALTIME LISTENERS & 12 MANAGEMENT MODULES
+       ======================================================================== */
+    function initAdminRealtimeListeners() {
+      // Users
+      state.unsubscribers.push(onSnapshot(collection(db, "users"), (snap) => {
+        state.allUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAdminUsers(state.allUsers);
+        renderAdminWalletUsers();
+        renderAdminDashboardStats();
+      }));
+
+      // Chat Requests
+      state.unsubscribers.push(onSnapshot(collection(db, "chatRequests"), (snap) => {
+        state.allChatRequests = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderAdminChatRequests();
+        renderAdminLiveChatsBar();
+        renderAdminCompletedChats();
+        renderAdminDashboardStats();
+      }));
+
+      // Deposit Requests
+      state.unsubscribers.push(onSnapshot(collection(db, "depositRequests"), (snap) => {
+        state.allDeposits = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderAdminDeposits();
+        renderAdminDashboardStats();
+      }));
+
+      // Transactions
+      state.unsubscribers.push(onSnapshot(collection(db, "transactions"), (snap) => {
+        state.allTransactions = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderAdminTransactions();
+        renderAdminDashboardStats();
+      }));
+
+      // Pre-fill Settings
+      document.getElementById("adm-whatsapp-number").value = state.siteSettings.whatsappNumber || "";
+      document.getElementById("adm-site-name").value = state.siteSettings.brandName || "AetherVeda AI";
+      document.getElementById("adm-site-announcement").value = state.siteSettings.announcement || "";
+      document.getElementById("adm-site-support").value = state.siteSettings.supportEmail || "";
+    }
+
+    // 1. Admin Dashboard Metrics
+    function renderAdminDashboardStats() {
+      const pendingDep = state.allDeposits.filter((d) => d.status === "pending").length;
+      const approvedDep = state.allDeposits.filter((d) => d.status === "approved");
+      const rejectedDep = state.allDeposits.filter((d) => d.status === "rejected").length;
+      const totalDepositVolume = approvedDep.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+      const activeChats = state.allChatRequests.filter((c) => c.status === "accepted").length;
+      const completedChats = state.allChatRequests.filter((c) => c.status === "completed");
+      const consultationRev = completedChats.reduce((sum, c) => sum + Number(c.totalAmount || 0), 0);
+
+      const stats = [
+        { label: "Total Registered Users", val: state.allUsers.length },
+        { label: "Total Astrologers", val: state.astrologers.length },
+        { label: "Total Chat Requests", val: state.allChatRequests.length },
+        { label: "Active Live Chats", val: activeChats },
+        { label: "Completed Chats", val: completedChats.length },
+        { label: "Pending Deposits", val: pendingDep },
+        { label: "Approved Deposits", val: approvedDep.length },
+        { label: "Rejected Deposits", val: rejectedDep },
+        { label: "Total Wallet Deposits", val: `₹${totalDepositVolume}` },
+        { label: "Consultation Revenue", val: `₹${consultationRev}` }
+      ];
+
+      document.getElementById("admin-dashboard-stats").innerHTML = stats.map((s) => `
+        <div class="stat-card">
+          <div class="stat-label">${s.label}</div>
+          <div class="stat-value">${s.val}</div>
+        </div>
+      `).join("");
+    }
+
+    // 2. Admin User Management & Search
+    document.getElementById("admin-user-search").addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = state.allUsers.filter((u) =>
+        (u.fullName || "").toLowerCase().includes(q) ||
+        (u.phone || "").includes(q) ||
+        (u.userId || "").toLowerCase().includes(q)
+      );
+      renderAdminUsers(filtered);
+    });
+
+    function renderAdminUsers(users) {
+      const container = document.getElementById("admin-users-list");
+      container.innerHTML = users.length ? users.map((u) => `
+        <div class="linear-request-card">
+          <div class="linear-card-grid">
+            <div class="kv-item"><span class="k">User Name</span><span class="v">${escapeHtml(u.fullName)}</span></div>
+            <div class="kv-item"><span class="k">Mobile Number</span><span class="v">+91 ${escapeHtml(u.phone)}</span></div>
+            <div class="kv-item"><span class="k">User ID</span><span class="v" style="color:#FBBF24;">${escapeHtml(u.userId)}</span></div>
+            <div class="kv-item"><span class="k">Wallet Balance</span><span class="v" style="color:#34D399;">₹${Number(u.walletBalance || 0)}</span></div>
+            <div class="kv-item"><span class="k">Registered</span><span class="v">${formatDateTime(u.createdAt).date}</span></div>
+          </div>
+        </div>
+      `).join("") : `<div class="dark-card">No matching users found.</div>`;
+    }
+
+    // 3. Admin Astrologer CRUD
+    document.getElementById("admin-astrologer-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("edit-astro-id").value;
+      const photoFile = document.getElementById("adm-astro-photo").files[0];
+      const btn = document.getElementById("save-astro-btn");
+      btn.disabled = true;
+
+      try {
+        const payload = {
+          name: document.getElementById("adm-astro-name").value.trim(),
+          specialization: document.getElementById("adm-astro-spec").value.trim(),
+          experience: document.getElementById("adm-astro-exp").value.trim(),
+          language: document.getElementById("adm-astro-lang").value.trim(),
+          ratePerMinute: Number(document.getElementById("adm-astro-rate").value),
+          description: document.getElementById("adm-astro-bio").value.trim(),
+          updatedAt: serverTimestamp()
+        };
+
+        if (photoFile) {
+          const aRef = storageRef(storage, `astrologers/astro_${Date.now()}_${photoFile.name}`);
+          await uploadBytes(aRef, photoFile);
+          payload.photoURL = await getDownloadURL(aRef);
+        }
+
+        if (editId) {
+          await updateDoc(doc(db, "astrologers", editId), payload);
+          showToast("Astrologer updated.", "success");
+        } else {
+          payload.active = true;
+          payload.createdAt = serverTimestamp();
+          await addDoc(collection(db, "astrologers"), payload);
+          showToast("New astrologer added.", "success");
+        }
+        resetAstroForm();
+      } catch (err) {
+        showToast("Error saving astrologer: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function resetAstroForm() {
+      document.getElementById("admin-astrologer-form").reset();
+      document.getElementById("edit-astro-id").value = "";
+      document.getElementById("astro-form-heading").textContent = "Add New Astrologer";
+      document.getElementById("cancel-edit-astro-btn").classList.add("hidden");
+    }
+    document.getElementById("cancel-edit-astro-btn").addEventListener("click", resetAstroForm);
+
+    window.adminEditAstrologer = function (id) {
+      const a = state.astrologers.find((x) => x.id === id);
+      if (!a) return;
+      document.getElementById("edit-astro-id").value = a.id;
+      document.getElementById("adm-astro-name").value = a.name || "";
+      document.getElementById("adm-astro-spec").value = a.specialization || "";
+      document.getElementById("adm-astro-exp").value = a.experience || "";
+      document.getElementById("adm-astro-lang").value = a.language || "";
+      document.getElementById("adm-astro-rate").value = a.ratePerMinute || 10;
+      document.getElementById("adm-astro-bio").value = a.description || "";
+      document.getElementById("astro-form-heading").textContent = `Edit Astrologer: ${a.name}`;
+      document.getElementById("cancel-edit-astro-btn").classList.remove("hidden");
+    };
+
+    window.adminToggleAstroActive = async function (id, currentActive) {
+      await updateDoc(doc(db, "astrologers", id), { active: !currentActive });
+      showToast("Astrologer visibility updated.", "info");
+    };
+
+    window.adminDeleteAstrologer = async function (id) {
+      await deleteDoc(doc(db, "astrologers", id));
+      showToast("Astrologer removed.", "warning");
+    };
+
+    function renderAdminAstrologers() {
+      const list = document.getElementById("admin-astrologers-list");
+      list.innerHTML = state.astrologers.map((a) => `
+        <div class="linear-request-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img src="${escapeHtml(a.photoURL || "https://placehold.co/80x80/2E1065/FBBF24?text=A")}" class="astro-avatar" style="width:46px;height:46px;" />
+              <div>
+                <strong>${escapeHtml(a.name)}</strong> • <span style="color:#FBBF24;">₹${a.ratePerMinute}/min</span>
+                <div style="font-size:11.5px;color:var(--astro-muted);">${escapeHtml(a.specialization)} (${escapeHtml(a.experience)})</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="badge ${a.active !== false ? "badge-approved" : "badge-rejected"}">${a.active !== false ? "Active" : "Inactive"}</span>
+              <button type="button" class="btn-outline-gold" style="padding:5px 9px;font-size:11.5px;" onclick="adminEditAstrologer('${a.id}')">Edit</button>
+              <button type="button" class="btn-outline-gold" style="padding:5px 9px;font-size:11.5px;" onclick="adminToggleAstroActive('${a.id}', ${a.active !== false})">${a.active !== false ? "Deactivate" : "Activate"}</button>
+              <button type="button" class="btn-outline-gold" style="padding:5px 9px;font-size:11.5px;border-color:#EF4444;color:#FCA5A5;" onclick="adminDeleteAstrologer('${a.id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 4. Admin Chat Requests (Full-Width Vertical Linear List)
+    function renderAdminChatRequests() {
+      const container = document.getElementById("admin-chat-requests-list");
+      container.innerHTML = state.allChatRequests.length ? state.allChatRequests.map((r) => {
+        const dt = formatDateTime(r.createdAt);
+        return `
+          <div class="linear-request-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="${escapeHtml(r.astrologerPhoto || "https://placehold.co/80x80/2E1065/FBBF24?text=A")}" class="user-profile-avatar" />
+                <div>
+                  <strong style="color:#FDE68A;">Astrologer: ${escapeHtml(r.astrologerName)}</strong>
+                  <div style="font-size:11.5px;color:var(--astro-muted);">${dt.date} at ${dt.time}</div>
+                </div>
+              </div>
+              <span class="badge badge-${r.status === "rejected" ? "rejected" : (r.status === "pending" ? "pending" : "approved")}">${escapeHtml(r.status).toUpperCase()}</span>
+            </div>
+
+            <div class="linear-card-grid">
+              <div class="kv-item"><span class="k">User Name</span><span class="v">${escapeHtml(r.userName)}</span></div>
+              <div class="kv-item"><span class="k">Mobile Number</span><span class="v">+91 ${escapeHtml(r.userPhone)}</span></div>
+              <div class="kv-item"><span class="k">User ID</span><span class="v">${escapeHtml(r.userId)}</span></div>
+              <div class="kv-item"><span class="k">Selected Duration</span><span class="v">${r.durationMinutes} Minutes</span></div>
+              <div class="kv-item"><span class="k">Rate & Total Amount</span><span class="v" style="color:#FBBF24;">₹${r.ratePerMinute}/m • Total ₹${r.totalAmount}</span></div>
+              <div class="kv-item"><span class="k">Wallet Balance</span><span class="v">₹${r.walletSnapshot}</span></div>
+            </div>
+
+            ${r.status === "pending" ? `
+              <div style="display:flex;gap:10px;padding-top:6px;">
+                <button type="button" class="btn-gold" onclick="adminAcceptChatRequest('${r.id}')"><i class="fa-solid fa-check"></i> Accept & Start Chat</button>
+                <button type="button" class="btn-outline-gold" style="border-color:#EF4444;color:#FCA5A5;" onclick="adminRejectChatRequest('${r.id}')"><i class="fa-solid fa-xmark"></i> Reject</button>
+              </div>
+            ` : (r.status === "accepted" ? `
+              <div><button type="button" class="btn-gold" onclick="adminOpenLiveChat('${r.id}')"><i class="fa-solid fa-comments"></i> Open Live Conversation</button></div>
+            ` : "")}
+          </div>
+        `;
+      }).join("") : `<div class="dark-card">No consultation requests yet.</div>`;
+    }
+
+    window.adminAcceptChatRequest = async function (reqId) {
+      try {
+        await fnStartConsultation({ requestId: reqId });
+        showToast("Chat accepted! Timer started.", "success");
+        adminOpenLiveChat(reqId);
+      } catch (err) {
+        showToast("Error starting session: " + err.message, "error");
+      }
+    };
+
+    window.adminRejectChatRequest = async function (reqId) {
+      await updateDoc(doc(db, "chatRequests", reqId), { status: "rejected" });
+      showToast("Chat request rejected.", "warning");
+    };
+
+    // 5. Admin Live Chat Management
+    function renderAdminLiveChatsBar() {
+      const active = state.allChatRequests.filter((r) => r.status === "accepted");
+      const bar = document.getElementById("admin-active-chats-bar");
+      bar.innerHTML = active.map((c) => `
+        <button type="button" class="admin-tab-btn ${state.adminActiveChatId === c.id ? "active" : ""}" onclick="adminOpenLiveChat('${c.id}')">
+          <i class="fa-solid fa-circle" style="color:#34D399;font-size:8px;"></i> ${escapeHtml(c.userName)} → ${escapeHtml(c.astrologerName)}
+        </button>
+      `).join("");
+    }
+
+    window.adminOpenLiveChat = function (reqId) {
+      // Switch to Live Chat tab
+      document.querySelectorAll("#admin-nav-strip .admin-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.adminSec === "live-chat"));
+      document.querySelectorAll(".admin-section").forEach((sec) => sec.classList.add("hidden"));
+      document.getElementById("admin-sec-live-chat").classList.remove("hidden");
+
+      const req = state.allChatRequests.find((r) => r.id === reqId);
+      if (!req) return;
+      state.adminActiveChatId = reqId;
+      renderAdminLiveChatsBar();
+
+      document.getElementById("admin-no-live-chat").classList.add("hidden");
+      document.getElementById("admin-chat-console").classList.remove("hidden");
+      document.getElementById("adm-chat-user-title").textContent = `${req.userName} (+91 ${req.userPhone})`;
+      document.getElementById("adm-chat-astro-subtitle").textContent = `Replying as ${req.astrologerName} • ₹${req.totalAmount} (${req.durationMinutes}m)`;
+
+      startSynchronizedTimer(req, "admin-chat-timer", false);
+
+      if (state.adminMsgUnsub) state.adminMsgUnsub();
+      const q = query(collection(db, "chatMessages"), where("requestId", "==", reqId));
+      state.adminMsgUnsub = onSnapshot(q, (snap) => {
+        const msgs = snap.docs.map((d) => d.data()).sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+        renderChatMessages("admin-chat-messages", msgs, "astrologer");
+      });
+    };
+
+    document.getElementById("admin-chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("admin-chat-input");
+      const text = input.value.trim();
+      if (!text || !state.adminActiveChatId) return;
+      input.value = "";
+      await addDoc(collection(db, "chatMessages"), {
+        requestId: state.adminActiveChatId,
+        senderRole: "astrologer",
+        senderUid: state.currentUser.uid,
+        text,
+        createdAt: serverTimestamp()
+      });
+    });
+
+    document.getElementById("admin-end-chat-btn").addEventListener("click", async () => {
+      if (!state.adminActiveChatId) return;
+      try {
+        await fnFinalizeConsultation({ requestId: state.adminActiveChatId });
+        clearInterval(state.adminTimerInterval);
+        document.getElementById("admin-chat-console").classList.add("hidden");
+        document.getElementById("admin-no-live-chat").classList.remove("hidden");
+        state.adminActiveChatId = null;
+        showToast("Consultation ended and wallet settled.", "success");
+      } catch (err) {
+        showToast("Error ending consultation: " + err.message, "error");
+      }
+    });
+
+    // 6. Completed Chats
+    function renderAdminCompletedChats() {
+      const list = state.allChatRequests.filter((r) => r.status === "completed");
+      document.getElementById("admin-completed-chats-list").innerHTML = list.length ? list.map((c) => `
+        <div class="linear-request-card">
+          <div class="linear-card-grid">
+            <div class="kv-item"><span class="k">User</span><span class="v">${escapeHtml(c.userName)} (+91 ${escapeHtml(c.userPhone)})</span></div>
+            <div class="kv-item"><span class="k">Astrologer</span><span class="v">${escapeHtml(c.astrologerName)}</span></div>
+            <div class="kv-item"><span class="k">Duration & Charge</span><span class="v" style="color:#34D399;">${c.durationMinutes} mins • ₹${c.totalAmount}</span></div>
+            <div class="kv-item"><span class="k">Date</span><span class="v">${formatDateTime(c.createdAt).date}</span></div>
+          </div>
+        </div>
+      `).join("") : `<div class="dark-card">No completed consultations yet.</div>`;
+    }
+
+    // 7. Deposit Requests Management (Full-Width Vertical List + Atomic Approve/Reject)
+    document.querySelectorAll(".dep-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".dep-filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.depositFilter = btn.dataset.filter;
+        renderAdminDeposits();
+      });
+    });
+
+    function renderAdminDeposits() {
+      const filtered = state.depositFilter === "all"
+        ? state.allDeposits
+        : state.allDeposits.filter((d) => d.status === state.depositFilter);
+
+      const container = document.getElementById("admin-deposits-list");
+      container.innerHTML = filtered.length ? filtered.map((d) => {
+        const dt = formatDateTime(d.createdAt);
+        return `
+          <div class="linear-request-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong style="color:#FDE68A;">${escapeHtml(d.depositRequestId)}</strong> • <strong style="font-size:15px;color:#34D399;">₹${Number(d.amount)}</strong>
+                <div style="font-size:11px;color:var(--astro-muted);">${dt.date} at ${dt.time}</div>
+              </div>
+              <span class="badge badge-${d.status}">${d.status.toUpperCase()}</span>
+            </div>
+
+            <div class="linear-card-grid">
+              <div class="kv-item"><span class="k">User Name</span><span class="v">${escapeHtml(d.userName)}</span></div>
+              <div class="kv-item"><span class="k">Registered Phone</span><span class="v">+91 ${escapeHtml(d.userPhone)}</span></div>
+              <div class="kv-item"><span class="k">User ID</span><span class="v">${escapeHtml(d.userId)}</span></div>
+              <div class="kv-item"><span class="k">12-Digit UTR</span><span class="v" style="color:#FBBF24;">${escapeHtml(d.utr)}</span></div>
+              <div class="kv-item"><span class="k">Wallet at Request</span><span class="v">₹${Number(d.walletSnapshot || 0)}</span></div>
+              <div class="kv-item">
+                <span class="k">Payment Screenshot (Tap to Enlarge)</span>
+                <img src="${escapeHtml(d.screenshotUrl)}" alt="UTR Receipt" class="thumb-img" onclick="openLightbox('${escapeHtml(d.screenshotUrl)}', 'UTR ${escapeHtml(d.utr)} — ₹${d.amount}')" />
+              </div>
+            </div>
+
+            ${d.status === "pending" ? `
+              <div style="display:flex;gap:10px;padding-top:6px;">
+                <button type="button" class="btn-gold" onclick="openDepositActionModal('${d.id}', 'approve')"><i class="fa-solid fa-check"></i> Approve Deposit</button>
+                <button type="button" class="btn-outline-gold" style="border-color:#EF4444;color:#FCA5A5;" onclick="openDepositActionModal('${d.id}', 'reject')"><i class="fa-solid fa-xmark"></i> Reject Deposit</button>
+              </div>
+            ` : (d.rejectionReason ? `<div style="font-size:12px;color:#FCA5A5;">Rejection Reason: ${escapeHtml(d.rejectionReason)}</div>` : "")}
+          </div>
+        `;
+      }).join("") : `<div class="dark-card">No deposit requests under this filter.</div>`;
+    }
+
+    window.openDepositActionModal = function (docId, action) {
+      const dep = state.allDeposits.find((d) => d.id === docId);
+      if (!dep) return;
+
+      const isApprove = action === "approve";
+      document.getElementById("dep-modal-heading").textContent = isApprove ? "Confirm Deposit Approval" : "Reject Deposit Request";
+      document.getElementById("dep-modal-summary").innerHTML = `
+        <div><strong>User:</strong> ${escapeHtml(dep.userName)} (+91 ${escapeHtml(dep.userPhone)})</div>
+        <div><strong>User ID:</strong> ${escapeHtml(dep.userId)}</div>
+        <div><strong>Amount:</strong> <span style="color:#34D399;font-weight:700;">₹${Number(dep.amount)}</span></div>
+        <div><strong>12-Digit UTR:</strong> ${escapeHtml(dep.utr)}</div>
+      `;
+
+      const reasonGroup = document.getElementById("dep-reject-reason-group");
+      reasonGroup.classList.toggle("hidden", isApprove);
+      document.getElementById("dep-reject-reason-input").value = "";
+
+      const confirmBtn = document.getElementById("dep-modal-confirm-btn");
+      confirmBtn.textContent = isApprove ? "Approve & Credit Wallet" : "Confirm Reject";
+      confirmBtn.style.background = isApprove ? "" : "#EF4444";
+      confirmBtn.style.color = isApprove ? "" : "#FFFFFF";
+
+      confirmBtn.onclick = async () => {
+        confirmBtn.disabled = true;
+        try {
+          if (isApprove) {
+            await fnApproveDeposit({ depositId: docId });
+            showToast(`Approved ₹${dep.amount} and credited ${dep.userName}'s wallet!`, "success");
+          } else {
+            const reason = document.getElementById("dep-reject-reason-input").value.trim();
+            await fnRejectDeposit({ depositId: docId, reason });
+            showToast("Deposit request rejected.", "warning");
+          }
+          closeModal("admin-deposit-action-modal");
+        } catch (err) {
+          showToast(err.message || "Operation failed.", "error");
+        } finally {
+          confirmBtn.disabled = false;
+        }
+      };
+
+      document.getElementById("admin-deposit-action-modal").classList.remove("hidden");
+    };
+
+    // 8. QR Code Management
+    function renderAdminQRDisplay() {
+      const box = document.getElementById("admin-current-qr-box");
+      if (!state.qrData || !state.qrData.imageUrl) {
+        box.innerHTML = `<p style="font-size:13px;color:var(--astro-muted);">No active QR code uploaded. Upload one below to display on the User Add Funds page.</p>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="qr-image-frame" onclick="openLightbox('${escapeHtml(state.qrData.imageUrl)}', 'Active Payment QR')">
+          <img src="${escapeHtml(state.qrData.imageUrl)}" alt="Active QR" />
+        </div>
+        <div style="font-size:12px;color:#34D399;font-weight:600;"><i class="fa-solid fa-circle-check"></i> Currently Active on User Website</div>
+      `;
+    }
+
+    document.getElementById("admin-qr-file-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById("admin-qr-preview-img").src = ev.target.result;
+        document.getElementById("admin-qr-new-preview").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("admin-save-qr-btn").addEventListener("click", async () => {
+      const file = document.getElementById("admin-qr-file-input").files[0];
+      if (!file) {
+        showToast("Select a QR image file first.", "error");
+        return;
+      }
+      const btn = document.getElementById("admin-save-qr-btn");
+      btn.disabled = true;
+      try {
+        const path = `paymentQR/active_qr_${Date.now()}`;
+        const qRef = storageRef(storage, path);
+        await uploadBytes(qRef, file);
+        const imageUrl = await getDownloadURL(qRef);
+
+        await setDoc(doc(db, "settings", "paymentQR"), {
+          imageUrl,
+          storagePath: path,
+          active: true,
+          updatedAt: serverTimestamp()
+        });
+
+        document.getElementById("admin-qr-file-input").value = "";
+        document.getElementById("admin-qr-new-preview").classList.add("hidden");
+        showToast("Payment QR published live to User Add Funds page!", "success");
+      } catch (err) {
+        showToast("QR upload failed: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("admin-delete-qr-btn").addEventListener("click", async () => {
+      try {
+        if (state.qrData?.storagePath) {
+          try { await deleteObject(storageRef(storage, state.qrData.storagePath)); } catch (_) {}
+        }
+        await deleteDoc(doc(db, "settings", "paymentQR"));
+        showToast("Active QR code deleted.", "warning");
+      } catch (err) {
+        showToast("Failed to delete QR: " + err.message, "error");
+      }
+    });
+
+    // 9. Wallet Management (Manual Audited Credit)
+    document.getElementById("admin-manual-wallet-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const targetUserId = document.getElementById("adm-wallet-userid").value.trim();
+      const amount = Number(document.getElementById("adm-wallet-amount").value);
+      const reason = document.getElementById("adm-wallet-reason").value.trim();
+
+      try {
+        await fnAdminCreditWallet({ targetUserId, amount, reason });
+        e.target.reset();
+        showToast(`Credited ₹${amount} to ${targetUserId} with audit log.`, "success");
+      } catch (err) {
+        showToast("Manual credit failed: " + err.message, "error");
+      }
+    });
+
+    function renderAdminWalletUsers() {
+      document.getElementById("admin-wallet-users-list").innerHTML = state.allUsers.map((u) => `
+        <div class="linear-request-card" style="flex-direction:row;justify-content:space-between;align-items:center;">
+          <div>
+            <strong>${escapeHtml(u.fullName)}</strong> (${escapeHtml(u.userId)})
+            <div style="font-size:11.5px;color:var(--astro-muted);">+91 ${escapeHtml(u.phone)}</div>
+          </div>
+          <strong style="color:#34D399;font-size:15px;">₹${Number(u.walletBalance || 0)}</strong>
+        </div>
+      `).join("");
+    }
+
+    // 10. Transactions Ledger
+    function renderAdminTransactions() {
+      document.getElementById("admin-transactions-list").innerHTML = state.allTransactions.length ? state.allTransactions.map((t) => {
+        const dt = formatDateTime(t.createdAt);
+        const isCredit = t.type === "credit";
+        return `
+          <div class="linear-request-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong>${escapeHtml(t.description || t.type)}</strong>
+                <div style="font-size:11.5px;color:var(--astro-muted);">User: ${escapeHtml(t.userId || t.uid)} • ${dt.date} ${dt.time}</div>
+              </div>
+              <strong style="color:${isCredit ? "#34D399" : "#F87171"};">${isCredit ? "+" : "-"}₹${Number(t.amount)}</strong>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="dark-card">No transactions recorded yet.</div>`;
+    }
+
+    // 11. WhatsApp Settings
+    document.getElementById("admin-whatsapp-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const num = document.getElementById("adm-whatsapp-number").value.trim();
+      await setDoc(doc(db, "settings", "general"), { whatsappNumber: num }, { merge: true });
+      showToast("WhatsApp support number updated on User Website.", "success");
+    });
+
+    // 12. Website Settings
+    document.getElementById("admin-site-settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await setDoc(doc(db, "settings", "general"), {
+        brandName: document.getElementById("adm-site-name").value.trim() || "AetherVeda AI",
+        announcement: document.getElementById("adm-site-announcement").value.trim(),
+        supportEmail: document.getElementById("adm-site-support").value.trim()
+      }, { merge: true });
+      showToast("Website settings saved and applied live.", "success");
+    });
+  </script>
+
+  <!--
+  ================================================================================
+  REQUIRED FIRESTORE SECURITY RULES & BACKEND CLOUD FUNCTIONS DEPLOYMENT REFERENCE
+  ================================================================================
+  1) FIRESTORE SECURITY RULES (`firestore.rules`):
+  rules_version = '2';
+  service cloud.firestore {
+    match /databases/{database}/documents {
+      function isSignedIn() { return request.auth != null; }
+      function isAdmin() { return isSignedIn() && request.auth.token.admin == true; }
+
+      match /users/{uid} {
+        allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+        allow update: if isSignedIn() && request.auth.uid == uid
+                      && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['walletBalance', 'userId', 'phone']);
+        allow create, delete: if isAdmin();
+      }
+
+      match /astrologers/{id} {
+        allow read: if isSignedIn();
+        allow write: if isAdmin();
+      }
+
+      match /settings/{docId} {
+        allow read: if isSignedIn();
+        allow write: if isAdmin();
+      }
+
+      match /depositRequests/{id} {
+        allow read: if (isSignedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+        allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid
+                      && request.resource.data.status == 'pending';
+        allow update, delete: if false; // Only Cloud Functions (Admin SDK) can approve/reject
+      }
+
+      match /chatRequests/{id} {
+        allow read: if (isSignedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+        allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending';
+        allow update: if isAdmin();
+      }
+
+      match /chatMessages/{id} {
+        allow read, create: if isSignedIn();
+      }
+
+      match /transactions/{id} {
+        allow read: if (isSignedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+        allow write: if false; // Only Cloud Functions can write wallet transactions
+      }
+    }
+  }
+
+  2) CLOUD FUNCTIONS (`functions/index.js`) SUMMARY:
+  - Store the initial Admin password (`yash2600`) in Firebase Secret Manager (`ADMIN_SECRET_PASSWORD`).
+  - `verifyAdminAccess`: Compares `data.password` against `process.env.ADMIN_SECRET_PASSWORD` with per-IP/UID rate limiting, sets custom claim `admin.auth().setCustomUserClaims(context.auth.uid, { admin: true })`, and returns `{ authorized: true }`.
+  - `approveDeposit`: Runs `db.runTransaction` to verify `status === 'pending'`, confirms UTR uniqueness across approved deposits, increments `users/{uid}.walletBalance` by `amount`, sets `status = 'approved'`, creates a `transactions` credit record, and writes an `adminAuditLogs` entry.
+  - `finalizeConsultationSession`: Atomically deducts `totalAmount` from `users/{uid}.walletBalance`, sets `chatRequests/{id}.status = 'completed'`, `deducted = true`, and logs a debit transaction.
+  ================================================================================
+  -->
+</body>
+</html>
